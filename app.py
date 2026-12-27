@@ -609,12 +609,26 @@ with tab3:
 with tab4:
     st.subheader("🩺 4. COD + الربح - آخر النهار")
     st.info("شنو تدير هنا: دخل Leads وConfirmation وDelivered بيدك، وCPL والثمن والتكلفة. غادي يحسب ليك CONF وDELIV والربح الصافي، ويعلمك إلا كنتي خاسر.")
+
+    st.write("**💱 بلاصة التحويل بوحدها**")
+    choix_taux = st.radio(
+        "ختار التحويل:",
+        ["AreMedia - 10.80 DH", "السوق - 9.20 DH", "رقم آخر - كتبو أنا"],
+        horizontal=True, key="choix_taux4"
+    )
+    if choix_taux == "AreMedia - 10.80 DH":
+        taux4 = 10.80
+    elif choix_taux == "السوق - 9.20 DH":
+        taux4 = 9.20
+    else:
+        taux4 = st.number_input("كتب التحويل اللي بغيتي (DH)", min_value=0.0, value=10.80, step=0.10, key="taux4_custom")
+
     periode = st.radio("الأرقام ديال شنو؟", ["نهار واحد", "سيمانة", "شهر كامل"], horizontal=True, key="periode")
     jours = {"نهار واحد": 1, "سيمانة": 7, "شهر كامل": 30}[periode]
+
     c1, c2, c3 = st.columns(3)
     with c1:
-        taux4 = st.number_input("التحويل (DH)", min_value=0.0, value=10.80, step=0.10, key="taux4")
-        fees4 = st.number_input("Fees (%)", min_value=0.0, value=10.0, key="fees4")
+        fees4 = st.number_input("Fees AreMedia (%)", min_value=0.0, value=10.0, key="fees4")
         location_mois = st.number_input("كراء الحساب في الشهر (DH)", min_value=0.0, value=700.0, key="loc4")
     with c2:
         leads4 = st.number_input("عدد Leads", min_value=0, value=100, key="leads4")
@@ -626,80 +640,150 @@ with tab4:
         cout4 = st.number_input("ثمن الشراء (DH)", min_value=0.0, value=49.0, key="cout4")
         livraison4 = st.number_input("Specsellers إلا وصلات (DH)", min_value=0.0, value=65.0, key="liv4")
         retour4 = st.number_input("Specsellers إلا رجعات (DH)", min_value=0.0, value=0.0, key="ret4")
-    st.write("**Upsell موصل وتخلص بالصح**")
+
+    st.success(f"✅ دابا خدام بـ: 1$ = {taux4:.2f} DH + {fees4:.0f}% Fees + {location_mois:.0f} DH كراء في الشهر")
+
+    st.write("**Upsell 1 - موصل وتخلص بالصح**")
     c1, c2, c3 = st.columns(3)
     with c1:
-        nb_up = st.number_input("عدد Upsell", min_value=0, value=0, key="nb_up")
+        nb_up1 = st.number_input("عدد Upsell 1", min_value=0, value=0, key="nb_up1")
     with c2:
-        prix_up = st.number_input("ثمن بيع Upsell (DH)", min_value=0.0, value=0.0, key="prix_up")
+        prix_up1 = st.number_input("ثمن بيع Upsell 1 (DH)", min_value=0.0, value=0.0, key="prix_up1")
     with c3:
-        cout_up = st.number_input("ثمن شراء Upsell (DH)", min_value=0.0, value=0.0, key="cout_up")
+        cout_up1 = st.number_input("ثمن شراء Upsell 1 (DH)", min_value=0.0, value=0.0, key="cout_up1")
+
+    st.write("**Upsell 2 - موصل وتخلص بالصح**")
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        nb_up2 = st.number_input("عدد Upsell 2", min_value=0, value=0, key="nb_up2")
+    with c2:
+        prix_up2 = st.number_input("ثمن بيع Upsell 2 (DH)", min_value=0.0, value=0.0, key="prix_up2")
+    with c3:
+        cout_up2 = st.number_input("ثمن شراء Upsell 2 (DH)", min_value=0.0, value=0.0, key="cout_up2")
+
     if confirmes4 > leads4:
         st.error("⚠️ Confirmés كبر من Leads")
     if delivered4 > confirmes4:
         st.error("⚠️ Delivered كبر من Confirmés")
+
     retours = max(confirmes4 - delivered4, 0)
     conf_rate = confirmes4 / leads4 * 100 if leads4 else 0
     deliv_rate = delivered4 / confirmes4 * 100 if confirmes4 else 0
+    deliv_leads_rate = delivered4 / leads4 * 100 if leads4 else 0
     location = location_mois * jours / 30
     ads_usd = cpl_usd4 * leads4
     ads_dh = ads_usd * taux4
     frais_fees = ads_dh * fees4 / 100
+    frais_aremedia = location + frais_fees
     frais_spec = delivered4 * livraison4 + retours * retour4
-    ca = delivered4 * prix4 + nb_up * prix_up
-    cout_total = delivered4 * cout4 + nb_up * cout_up + ads_dh + frais_fees + location + frais_spec
+    ca_principal = delivered4 * prix4
+    cout_produits = delivered4 * cout4
+    ca_upsell = nb_up1 * prix_up1 + nb_up2 * prix_up2
+    cout_upsell = nb_up1 * cout_up1 + nb_up2 * cout_up2
+    profit_upsell = ca_upsell - cout_upsell
+    ca = ca_principal + ca_upsell
+    cout_total = cout_produits + cout_upsell + ads_dh + frais_aremedia + frais_spec
     profit = ca - cout_total
     marge = prix4 - cout4 - livraison4
+    cpl_dh_reel = cpl_usd4 * taux4
+
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("CONF", f"{conf_rate:.1f}%")
     m1.caption(f"{confirmes4} من {leads4} Lead")
     m2.metric("DELIV", f"{deliv_rate:.1f}%")
     m2.caption(f"{delivered4} من {confirmes4} Confirmé")
-    m3.metric("CPL", f"{cpl_usd4:.2f} $")
+    m3.metric("Delivered / Leads", f"{deliv_leads_rate:.1f}%")
+    m3.caption(f"{delivered4} من {leads4} Lead")
     m4.metric("الرجوع", f"{retours}")
-    st.write(f"الإشهار: {ads_usd:.2f} $ + Fees {fees4:.0f}%")
+    st.write(f"**CPL ديالك الحقيقي:** {cpl_usd4:.2f} $ × {taux4:.2f} = **{cpl_dh_reel:.2f} DH** بلا Fees")
+
+    st.divider()
+    st.subheader("🧾 تفصيل المصاريف - AreMedia")
+    st.write(f"**1. الإشهار بالدولار:** {cpl_usd4:.2f} $ × {leads4} = **{ads_usd:.2f} $**")
+    st.write(f"**2. شحال تشارجي في Balance:** {ads_usd:.2f} $ × {taux4:.2f} = **{ads_dh:.0f} DH**")
+    st.write(f"**3. Fees AreMedia {fees4:.0f}%:** {ads_dh:.0f} × {fees4:.0f}% = **{frais_fees:.0f} DH**")
+    st.write(f"**4. كراء الحساب ديال {periode}:** **{location:.0f} DH**")
+    st.write(f"**5. مجموع AreMedia:** {location:.0f} + {frais_fees:.0f} = **{frais_aremedia:.0f} DH**")
+    st.write(f"**6. Specsellers:** {livraison4:.0f} × {delivered4} + رجوع {retour4:.0f} × {retours} = **{frais_spec:.0f} DH**")
+    st.write(f"**7. ثمن المنتجات:** {cout4:.0f} × {delivered4} = **{cout_produits:.0f} DH**")
+    if profit_upsell:
+        st.write(f"**8. ربح Upsell:** **{profit_upsell:.0f} DH**")
+    st.warning(f"💰 **خاصك تشارجي في Balance ديالك:** {ads_dh + frais_fees:.0f} DH باش تطلق هاد الحملة، بلا الكراء")
+
     m1, m2, m3 = st.columns(3)
     m1.metric("Chiffre d'Affaires", f"{ca:.0f} DH")
     m2.metric("Total Coûts", f"{cout_total:.0f} DH")
     m3.metric("Profit Net", f"{profit:.0f} DH")
+    m3.caption(f"منهم Upsell: {profit_upsell:.0f} DH")
+
+    cout_par_delivered = cout_total / delivered4 if delivered4 else 0
+    profit_par_delivered = profit / delivered4 if delivered4 else 0
+    c1, c2 = st.columns(2)
+    with c1:
+        st.write(f"**التكلفة الكاملة ديال طلبية وحدة:** {cout_par_delivered:.2f} DH")
+        st.write(f"**الربح في كل Delivered:** {profit_par_delivered:.2f} DH")
+    with c2:
+        st.write(f"**المارج قبل الإعلانات:** {marge:.0f} DH")
+
     if profit > 0:
         st.success(f"🎉 رابح {profit:.0f} DH في {periode} - Confirmation {conf_rate:.0f}% وDelivered {deliv_rate:.0f}%")
     elif profit < 0:
         st.error(f"🛑 راك خاسر {abs(profit):.0f} DH في {periode} - Confirmation {conf_rate:.0f}% وDelivered {deliv_rate:.0f}% وCPL {cpl_usd4:.2f} $. ما تسكيليش حتى تصلح.")
+
     if leads4:
-        be_usd = (delivered4 * marge - retours * retour4 + nb_up * (prix_up - cout_up) - location) / (leads4 * taux4 * (1 + fees4/100))
-        st.metric("Breakevent CPL", f"{be_usd:.2f} $")
-        st.caption(f"CPL ديالك: {cpl_usd4:.2f} $")
-        if cpl_usd4 > be_usd:
-            st.error(f"🛑 CPL ديالك {cpl_usd4:.2f} $ فايت Breakeven {be_usd:.2f} $، راك خاسر في كل Lead.")
+        be_usd = (delivered4 * marge - retours * retour4 + profit_upsell - location) / (leads4 * taux4 * (1 + fees4/100))
+        be_dh = be_usd * taux4
+        st.metric("Breakevent CPL", f"{be_usd:.2f} $ = {be_dh:.2f} DH")
+        st.caption(f"CPL ديالك دابا: {cpl_usd4:.2f} $")
+        if cpl_usd4 < be_usd:
+            st.success("✅ راك رابح، CPL ديالك أقل من Breakeven")
+        elif cpl_usd4 > be_usd:
+            st.error("⛔ راك خاسر، CPL ديالك فايت Breakeven")
+        else:
+            st.info("⚖️ متعادل")
+
     if conf_rate < 60 and leads4:
         st.warning("⚠️ CONF طايح: عيط في أقل من 5 دقايق، من نمرة 06، وسول واش الفلوس واجدين. خود سكريبت واتساب من 6.")
     if deliv_rate < 65 and confirmes4:
         st.warning("⚠️ DELIV طايح: أكد الثمن والمدينة، وقول للكليان يشد التليفون ملي يوصل التوصيل.")
+
     st.divider()
-    st.subheader("🎯 الهدف الشهري")
+    st.subheader("🎯 الهدف الشهري - AreMedia")
     c1, c2 = st.columns(2)
     with c1:
-        objectif = st.number_input("بغيتي تربح في الشهر (DH)", min_value=0.0, value=10000.0, key="obj")
+        objectif = st.number_input("شحال بغيتي تربح صافي في الشهر؟ (DH)", min_value=0.0, value=10000.0, key="obj")
         nb_jours = st.number_input("شحال من يوم غادي تخدم؟", min_value=1, value=30, key="obj_jours")
     with c2:
-        obj_conf = st.number_input("CONF (%)", min_value=1.0, max_value=100.0, value=50.0, key="obj_conf")
-        obj_deliv = st.number_input("DELIV (%)", min_value=1.0, max_value=100.0, value=50.0, key="obj_deliv")
-    if st.button("🤖 حسب ليا الهدف", type="primary", key="btn_obj"):
+        obj_conf = st.number_input("CONF ديالك (%)", min_value=1.0, max_value=100.0, value=50.0, key="obj_conf")
+        obj_deliv = st.number_input("DELIV ديالك (%)", min_value=1.0, max_value=100.0, value=50.0, key="obj_deliv")
+    upsell_par_delivered = st.number_input("متوسط ربح Upsell في كل Delivered (DH)، إلا ما دايرش حط 0", min_value=0.0, value=0.0, key="obj_upsell")
+
+    if st.button("🤖 حسب ليا شحال خاصني نجيب في النهار", type="primary", key="btn_obj"):
         conf, deliv = obj_conf/100, obj_deliv/100
         retours_par_deliv = (1-deliv)/deliv if deliv else 0
-        marge_avant = marge - retours_par_deliv * retour4
+        marge_avant = marge - retours_par_deliv * retour4 + upsell_par_delivered
         pub_par_deliv = cpl_usd4 * taux4 * (1+fees4/100) / (conf*deliv)
         profit_par_deliv = marge_avant - pub_par_deliv
         if profit_par_deliv <= 0:
             st.error(f"🚨 كتخسر {abs(profit_par_deliv):.0f} DH في كل Delivered، ما تسكيليش.")
         else:
             deliv_mois = (objectif + location_mois) / profit_par_deliv
-            leads_mois = deliv_mois / deliv / conf
-            m1, m2, m3 = st.columns(3)
-            m1.metric("Leads في النهار", f"{leads_mois/nb_jours:.0f}")
-            m2.metric("Delivered في النهار", f"{deliv_mois/nb_jours:.1f}")
-            m3.metric("الربح في البياسة", f"{profit_par_deliv:.0f} DH")
+            confirm_mois = deliv_mois / deliv
+            leads_mois = confirm_mois / conf
+            ads_usd_mois = leads_mois * cpl_usd4
+            ads_dh_mois = ads_usd_mois * taux4
+            fees_mois = ads_dh_mois * fees4 / 100
+            charge_mois = ads_dh_mois + fees_mois
+            st.subheader(f"🏆 باش تربح {objectif:.0f} DH في الشهر، خاصك في النهار:")
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("LEAD في النهار", f"{leads_mois/nb_jours:.0f}")
+            m2.metric("CONFIRM في النهار", f"{confirm_mois/nb_jours:.0f}")
+            m3.metric("DELIVERED في النهار", f"{deliv_mois/nb_jours:.1f}")
+            m4.metric("تشارجي في النهار", f"{charge_mois/nb_jours:.0f} DH")
+            st.write(f"**LEAD في الشهر:** {leads_mois:.0f} | **CONFIRM:** {confirm_mois:.0f} | **DELIVERED:** {deliv_mois:.0f}")
+            st.write(f"**المارج قبل الإعلان:** {marge_avant:.0f} DH - **الإعلان في البياسة مع {taux4:.2f} + {fees4:.0f}%:** {pub_par_deliv:.0f} DH = **الربح في البياسة: {profit_par_deliv:.0f} DH**")
+            st.write(f"**الإشهار في الشهر:** {ads_usd_mois:.0f} $ = {ads_dh_mois:.0f} DH + Fees {fees_mois:.0f} DH = **تشارجي {charge_mois:.0f} DH** + كراء {location_mois:.0f} DH")
+            st.success(f"✅ غير {leads_mois/nb_jours:.0f} Lead في النهار وتوصل لـ {objectif:.0f} DH")
 
 # ================= TAB 5 - STORE PROBLEMS =================
 with tab5:
@@ -751,7 +835,6 @@ with tab5:
 
         st.write("الأوراق اللي لقيت: " + " | ".join(sheets.keys()))
 
-        # ---------- TRAKS ----------
         visitors = form_started = ordered = 0
         if traks_df is not None and len(traks_df) > 0:
             st.divider()
@@ -814,7 +897,6 @@ with tab5:
             if form_started >= 10 and form_to_order < 40:
                 st.warning("⚠️ الناس كيبداو الفورم وما كيكملوش. قصرو: الاسم + التليفون + المدينة صافي، وخلي زر الطلب باين.")
 
-        # ---------- ORDERS ----------
         if orders_df is not None and len(orders_df) > 0:
             st.divider()
             st.subheader("📦 Orders - شحال كتبيع؟")
@@ -851,7 +933,6 @@ with tab5:
 
             st.info("ℹ️ Confirmation وDelivered كتدخلهم بيدك في 4 COD + الربح، ما خاصك حتى عمود status هنا.")
 
-        # ---------- PROBLEME ----------
         if probleme_df is not None and len(probleme_df) > 0:
             st.divider()
             st.subheader("💬 probleme - شنو قالو الكليان؟")
