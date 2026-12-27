@@ -37,6 +37,17 @@ div[data-testid="stCode"] * {color: #e2e8f0 !important;}
 .stButton > button {width: 100%; border-radius: 15px; font-weight: 900; font-size: 16px; padding: 14px; border: none;}
 .stButton > button[kind="primary"] {background: linear-gradient(90deg, #16a34a, #22c55e) !important; color: white !important;}
 .stButton > button[kind="primary"] p {color: white !important;}
+div[data-testid="stFileUploader"] {background: #f8fafc !important; border: 2px dashed #86efac !important; border-radius: 18px !important; padding: 12px !important;}
+div[data-testid="stFileUploader"] section {background: #ffffff !important; background-color: #ffffff !important; border: 1px solid #cbd5e1 !important; border-radius: 16px !important;}
+div[data-testid="stFileUploader"] * {color: #0f172a !important;}
+div[data-testid="stFileUploader"] button {background: linear-gradient(90deg, #16a34a, #22c55e) !important; color: #ffffff !important; border: none !important; border-radius: 12px !important; font-weight: 900 !important;}
+div[data-testid="stFileUploader"] button * {color: #ffffff !important;}
+div[data-testid="stMetricDelta"], div[data-testid="stMetricDelta"] > div {background: #ffffff !important; background-color: #ffffff !important; border: 1px solid #86efac !important; border-radius: 999px !important; padding: 2px 10px !important;}
+div[data-testid="stMetricDelta"] * {color: #14532d !important; background: transparent !important;}
+div[data-testid="stNumberInput"] button {background: #e2e8f0 !important; background-color: #e2e8f0 !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important;}
+div[data-testid="stNumberInput"] button * {color: #0f172a !important; fill: #0f172a !important;}
+div[data-baseweb="popover"], div[data-baseweb="menu"], ul[data-baseweb="menu"] {background: #ffffff !important;}
+div[data-baseweb="popover"] *, div[data-baseweb="menu"] * {color: #0f172a !important;}
 @media (max-width: 700px) {.hero h1 {font-size: 32px;} div[data-testid="stTabs"] {padding: 14px;}}
 </style>
 <div class="hero">
@@ -106,7 +117,6 @@ with tab1:
         taux = st.number_input("التحويل AreMedia (DH)", min_value=0.0, value=10.80, step=0.10, key="taux_tab1")
     with c2:
         fees = st.number_input("Fees AreMedia (%)", min_value=0.0, value=10.0, step=1.0, key="fees_tab1")
-
     uploaded = st.file_uploader("Upload CSV / Excel من Meta Ads", type=["csv", "xlsx", "xls"], key="exp")
     data = {}
     if uploaded is not None:
@@ -151,7 +161,6 @@ with tab1:
         st.success("✅ قريت الملف. الأرقام لتحت جايين من Media Buyer، تقدر تبدلهم بيدك إلا بغيتي.")
     else:
         st.info("باقي ما حطيتي ملف. دخل الأرقام بيدك لتحت، ولا خليهم 0 حتى تطلق الحملة.")
-
     c1, c2, c3 = st.columns(3)
     with c1:
         spend_usd = st.number_input("Amount spent ($)", min_value=0.0, value=float(data.get("spend_usd", 0)), step=1.0, key="m_spend")
@@ -167,7 +176,6 @@ with tab1:
         comments = st.number_input("Comments", min_value=0.0, value=float(data.get("comments", 0)), step=1.0, key="m_com")
         reactions = st.number_input("Reactions", min_value=0.0, value=float(data.get("reactions", 0)), step=1.0, key="m_react")
         saves_shares = st.number_input("Saves + Shares", min_value=0.0, value=float(data.get("saves", 0) + data.get("shares", 0)), step=1.0, key="m_saves")
-
     spend_dh = spend_usd * taux * (1 + fees / 100)
     cpl_usd = spend_usd / leads if leads > 0 else 0
     cpl_dh = spend_dh / leads if leads > 0 else 0
@@ -179,8 +187,6 @@ with tab1:
     frequency = impressions / reach if reach > 0 else float(data.get("frequency", 0))
     click_to_lead = leads / clicks_link * 100 if clicks_link > 0 else 0
     lead_rate = leads / landing * 100 if landing > 0 else 0
-    landing_rate = landing / clicks_link * 100 if clicks_link > 0 else 0
-
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Amount Spent", f"{spend_usd:.2f} $", f"{spend_dh:.0f} DH مع Fees")
     m2.metric("Results / Leads", f"{leads:.0f}")
@@ -196,7 +202,6 @@ with tab1:
     m2.metric("Click → Lead", f"{click_to_lead:.1f}%")
     m3.metric("Lead Rate", f"{lead_rate:.1f}%")
     m4.metric("Engagements", f"{engagements:.0f}", f"Comments {comments:.0f} | Reactions {reactions:.0f} | Saves+Shares {saves_shares:.0f}")
-
     if spend_usd > 0 and leads == 0:
         st.warning("⚠️ صرفتي وباقي 0 Lead. شوف CTR: إلا ضعيف المشكل في الفيديو، إلا مزيان والكليك كاين المشكل في الستور.")
     if frequency >= 3:
@@ -205,6 +210,44 @@ with tab1:
         st.warning("⚠️ CTR Link ضعيف، المشكل في Hook ولا الكرياتيف.")
     if clicks_link > 0 and click_to_lead < 20:
         st.warning("⚠️ الناس كيكليكيو وما كيعمروش، راجع الستور والثمن والفورم.")
+
+    st.divider()
+    st.subheader("💰 Metrics ديال القرار - واش رابح ولا خاسر؟")
+    c1, c2, c3, c4 = st.columns(4)
+    with c1:
+        conf_m = st.number_input("CONF ديالك (%)", min_value=1.0, max_value=100.0, value=55.0, key="conf_m")
+    with c2:
+        deliv_m = st.number_input("DELIV ديالك (%)", min_value=1.0, max_value=100.0, value=50.0, key="deliv_m")
+    with c3:
+        prix_m = st.number_input("ثمن البيع (DH)", min_value=0.0, value=269.0, key="prix_m")
+        cout_m = st.number_input("ثمن الشراء (DH)", min_value=0.0, value=49.0, key="cout_m")
+    with c4:
+        livraison_m = st.number_input("التوصيل Specsellers (DH)", min_value=0.0, value=65.0, key="livraison_m")
+        retour_m = st.number_input("الرجوع (DH)", min_value=0.0, value=0.0, key="retour_m")
+    marge_m = prix_m - cout_m - livraison_m
+    conf_r, deliv_r = conf_m / 100, deliv_m / 100
+    retours_par_deliv = (1 - deliv_r) / deliv_r if deliv_r > 0 else 0
+    marge_reelle = marge_m - retours_par_deliv * retour_m
+    max_cpl_dh = marge_reelle * conf_r * deliv_r
+    max_cpl_usd = max_cpl_dh / (taux * (1 + fees / 100)) if taux > 0 else 0
+    pub_par_deliv = cpl_dh / (conf_r * deliv_r) if conf_r > 0 and deliv_r > 0 else 0
+    profit_par_deliv = marge_reelle - pub_par_deliv
+    profit_par_lead = profit_par_deliv * conf_r * deliv_r
+    profit_attendu = profit_par_lead * leads
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("أقصى CPL تقدر تخلص", f"{max_cpl_usd:.2f} $", f"{max_cpl_dh:.2f} DH")
+    m2.metric("الإعلان في بياسة موصلة", f"{pub_par_deliv:.0f} DH")
+    m3.metric("الربح في بياسة موصلة", f"{profit_par_deliv:.0f} DH")
+    m4.metric("الربح في كل Lead", f"{profit_par_lead:.2f} DH")
+    if leads > 0 and cpl_dh > 0:
+        if cpl_dh < max_cpl_dh * 0.7:
+            st.success(f"🚀 SCALE - CPL {cpl_dh:.2f} DH وأقصى CPL {max_cpl_dh:.2f} DH. الربح المتوقع: {profit_attendu:.0f} DH قبل كراء الحساب")
+        elif cpl_dh < max_cpl_dh:
+            st.warning(f"⚠️ رابح ولكن قريب للخطر - CPL {cpl_dh:.2f} DH وأقصى CPL {max_cpl_dh:.2f} DH")
+        else:
+            st.error(f"🛑 خاسر - CPL {cpl_dh:.2f} DH فايت أقصى CPL {max_cpl_dh:.2f} DH. ما تسكيليش")
+    else:
+        st.info(f"باقي ما عندك Lead. إلا فات CPL ديالك {max_cpl_usd:.2f} $، راك خاسر بهاد الثمن وCONF وDELIV.")
 
     st.divider()
     st.write("**الفيديو - من Ad بوحدو**")
@@ -311,7 +354,6 @@ with tab4:
         prix_up = st.number_input("ثمن بيع Upsell (DH)", min_value=0.0, value=0.0, key="prix_up")
     with c3:
         cout_up = st.number_input("ثمن شراء Upsell (DH)", min_value=0.0, value=0.0, key="cout_up")
-
     if confirmes4 > leads4:
         st.error("⚠️ Confirmés كبر من Leads")
     if delivered4 > confirmes4:
@@ -328,7 +370,6 @@ with tab4:
     cout_total = delivered4 * cout4 + nb_up * cout_up + ads_dh + frais_fees + location + frais_spec
     profit = ca - cout_total
     marge = prix4 - cout4 - livraison4
-
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("CONF", f"{conf_rate:.1f}%")
     m2.metric("DELIV", f"{deliv_rate:.1f}%")
@@ -353,7 +394,6 @@ with tab4:
         st.warning("⚠️ CONF طايح: عيط في أقل من 5 دقايق، من نمرة 06، وسول واش الفلوس واجدين.")
     if deliv_rate < 65 and confirmes4:
         st.warning("⚠️ DELIV طايح: أكد الثمن والمدينة، وقول للكليان يشد التليفون ملي يوصل التوصيل.")
-
     st.divider()
     st.subheader("🎯 الهدف الشهري")
     c1, c2 = st.columns(2)
