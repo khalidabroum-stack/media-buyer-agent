@@ -49,9 +49,8 @@ html, body, [class*="css"] {font-family: 'Cairo', sans-serif !important;}
     font-size: 50px;
     font-weight: 900;
     margin: 0;
-    color: white !important;
+    color: #ffffff !important;
     line-height: 1.2;
-    letter-spacing: .2px;
 }
 .hero h1 span {color: #22c55e !important;}
 .hero p {
@@ -73,7 +72,6 @@ html, body, [class*="css"] {font-family: 'Cairo', sans-serif !important;}
     border: 1px solid rgba(255,255,255,.14);
     border-radius: 18px;
     padding: 16px 10px;
-    backdrop-filter: blur(6px);
 }
 .stat .num {font-size: 24px; font-weight: 900; color: #4ade80 !important;}
 .stat .lab {font-size: 13px; font-weight: 700; color: #e2e8f0 !important; margin-top: 3px;}
@@ -92,7 +90,8 @@ div[data-testid="stTabs"] h1,
 div[data-testid="stTabs"] h2,
 div[data-testid="stTabs"] h3,
 div[data-testid="stTabs"] label,
-div[data-testid="stTabs"] li {
+div[data-testid="stTabs"] li,
+div[data-testid="stTabs"] span {
     color: #0f172a !important;
 }
 div[data-testid="stTabs"] button[role="tab"] {
@@ -100,14 +99,14 @@ div[data-testid="stTabs"] button[role="tab"] {
     font-weight: 900;
     font-size: 15px;
     color: #475569 !important;
-    background: #f1f5f9;
+    background: #f1f5f9 !important;
     border-radius: 999px;
     padding: 10px 16px;
     margin-left: 5px;
     margin-bottom: 8px;
 }
 div[data-testid="stTabs"] button[role="tab"]:hover {
-    background: #dcfce7;
+    background: #dcfce7 !important;
     color: #15803d !important;
 }
 div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
@@ -118,9 +117,11 @@ div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
 div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] p {color: white !important;}
 div[data-testid="stMarkdownContainer"] {direction: rtl; text-align: right;}
 
+/* ===== تصحيح الألوان على المنصة كاملة ===== */
 div[data-testid="stTabs"] input,
 div[data-testid="stTabs"] textarea,
-div[data-testid="stTabs"] div[data-baseweb="select"] > div {
+div[data-testid="stTabs"] div[data-baseweb="select"] > div,
+div[data-testid="stTabs"] div[data-baseweb="input"] {
     background: #f8fafc !important;
     color: #0f172a !important;
     border: 1px solid #cbd5e1 !important;
@@ -132,6 +133,50 @@ div[data-testid="stNumberInput"] button {
     background: #e2e8f0 !important;
     color: #0f172a !important;
 }
+div[data-baseweb="popover"],
+div[data-baseweb="menu"],
+ul[data-baseweb="menu"] {
+    background: white !important;
+}
+div[data-baseweb="popover"] *,
+div[data-baseweb="menu"] * {color: #0f172a !important;}
+li[role="option"]:hover {background: #dcfce7 !important;}
+
+div[data-testid="stAlert"] {
+    background: #eff6ff !important;
+    border: 1px solid #93c5fd !important;
+    border-radius: 16px !important;
+    direction: rtl;
+}
+div[data-testid="stAlert"] * {color: #1e3a8a !important;}
+
+div[data-testid="stFileUploader"] {
+    background: #f8fafc !important;
+    border: 2px dashed #86efac;
+    border-radius: 18px;
+    padding: 12px;
+}
+div[data-testid="stFileUploader"] section {
+    background: white !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 16px !important;
+}
+div[data-testid="stFileUploader"] * {color: #334155 !important;}
+div[data-testid="stFileUploader"] button {
+    background: linear-gradient(90deg, #16a34a, #22c55e) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 12px !important;
+    font-weight: 900 !important;
+}
+div[data-testid="stFileUploader"] button * {color: white !important;}
+
+div[data-testid="stCode"],
+div[data-testid="stCode"] pre {
+    background: #0f172a !important;
+    border-radius: 16px !important;
+}
+div[data-testid="stCode"] * {color: #e2e8f0 !important;}
 
 div[data-testid="stMetric"] {
     background: linear-gradient(180deg, #f0fdf4, #dcfce7) !important;
@@ -157,15 +202,6 @@ div[data-testid="stMetric"] * {color: #14532d !important;}
     box-shadow: 0 12px 28px rgba(34,197,94,.36);
 }
 .stButton > button[kind="primary"] p {color: white !important;}
-
-div[data-testid="stFileUploader"] {
-    background: #f8fafc !important;
-    border: 2px dashed #86efac;
-    border-radius: 18px;
-    padding: 12px;
-}
-div[data-testid="stFileUploader"] * {color: #334155 !important;}
-div[data-testid="stAlert"] {direction: rtl; border-radius: 16px;}
 hr {border-color: #e2e8f0 !important;}
 
 @media (max-width: 700px) {
