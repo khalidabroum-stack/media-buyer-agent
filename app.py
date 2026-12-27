@@ -49,65 +49,19 @@ div[data-baseweb="popover"] *, div[data-baseweb="menu"] * {color: #0f172a !impor
 </style>
 <div class="hero">
 <h1>🤖 Media Buyer <span style="color:#22c55e;">Agent</span></h1>
-<p>منصة وحدة للحملة، الفيديو، الكوبي، COD، comptable، السكيلينغ ومشاكل الستور.<br>دخل الأرقام ديالك، وخود القرار: نطفي، نصلح، ولا نسكيلي.</p>
+<p>1 الحملة، 2 الفيديو، 3 Hooks وواتساب، 4 COD والربح، 5 الستور، 6 مشاكل الستور.<br>دخل الأرقام ديالك، وخود القرار: نطفي، نصلح، ولا نسكيلي.</p>
 </div>
 """, unsafe_allow_html=True)
 
-tab0, tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
-    "🟢 0. ابدا هنا", "📊 1. Metrics Media Buyer", "🎬 2. تحليل الفيديو",
-    "✨ 3. Hooks + واتساب", "🩺 4. COD + Comptable", "🌐 5. Landing Page",
-    "🏪 6. مشاكل الستور"
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+    "📊 1. الحملة", "🎬 2. الفيديو", "✨ 3. Hooks + واتساب",
+    "🩺 4. COD + الربح", "🌐 5. الستور", "🏪 6. مشاكل الستور"
 ])
-
-# ================= TAB 0 =================
-with tab0:
-    st.subheader("🟢 قبل ما تطلق أي حملة")
-    c1, c2 = st.columns(2)
-    with c1:
-        first_time = st.selectbox("1. واش أول مرة تحل Ad Account؟", ["إيه، أول مرة", "لا، عندي واحد قديم وخدام", "لا، تبانا / تقيد"], key="t0_first")
-        produit0 = st.text_input("2. شنو المنتج؟", placeholder="مثال: كريم المفاصل", key="t0_prod")
-        probleme0 = st.text_input("3. شنو المشكل اللي كيحل؟", placeholder="مثال: ألم الركبة", key="t0_prob")
-        prix_vente0 = st.number_input("4. ثمن البيع (DH)", min_value=0.0, value=269.0, key="t0_prix")
-        prix_cout0 = st.number_input("5. ثمن الشراء + التوصيل (DH)", min_value=0.0, value=114.0, key="t0_cout")
-    with c2:
-        budget0 = st.number_input("6. Budget التيست ($/نهار)", min_value=0.0, value=15.0, key="t0_bud")
-        nb_videos0 = st.number_input("7. شحال عندك من فيديو؟", min_value=1, value=3, key="t0_vid")
-        target0 = st.selectbox("8. شكون Target؟", ["نساء 35-65", "رجال 35-65", "نساء 18-35", "رجال 18-35", "الأمهات", "رجال + نساء 35-65"], key="t0_target")
-        page0 = st.selectbox("9. الصفحة؟", ["جديدة - 0 متابع", "قديمة وفيها تفاعل", "قديمة وميتة"], key="t0_page")
-        ville0 = st.selectbox("10. فين غادي تبيع؟", ["المغرب كامل", "كازا + الرباط + طنجة", "مدينة وحدة"], key="t0_ville")
-    if st.button("🤖 عطيني الاستراتيجية كاملة", type="primary", key="btn_t0"):
-        marge0 = prix_vente0 - prix_cout0
-        st.divider()
-        st.subheader(f"📋 استراتيجية {produit0 or 'المنتج ديالك'}")
-        if first_time == "إيه، أول مرة":
-            st.warning("⚠️ أول مرة؟ أول 3 أيام Warm-up: صفحة فيها 3 بوستات، عاد أطلق بـ 15-20 $/نهار.")
-        elif first_time == "لا، تبانا / تقيد":
-            st.error("🚨 الحساب تبانا؟ بدل الفيديو والصفحة، وسخن الحساب الجديد بـ 5 $/نهار لمدة يومين.")
-        else:
-            st.success("✅ حساب قديم وخدام، تقدر تطلق نيشان.")
-        st.write(f"**المارج:** {marge0:.0f} DH في البياسة")
-        if marge0 < 80:
-            st.error("🚨 المارج قليل. زيد الثمن، ولا دير Bundle، ولا نقص ثمن الشراء.")
-        elif marge0 < 120:
-            st.warning("⚠️ المارج متوسط. خدم بـ Bundle باش تطلع AOV.")
-        else:
-            st.success("✅ المارج مزيان، تقدر تسكيلي.")
-        st.write(f"**Structure:** Campaign Sales/Leads، 3 Ad Sets، كل واحد فيديو، {target0}، {ville0}، Broad بلا اهتمامات ضيقة، Advantage+ Placements.")
-        st.write("**Target CPL:** كيتحسب أوتوماتيك في Tab 1، هو 65% من Breakeven ديال المنتج")
-        st.write("- صرفتي 5 $ و0 Lead = طفي Ad Set، المشكل في Hook")
-        st.write("- صرفتي 10 $ وCTR أقل من 1% = المشكل في الفيديو/CTA")
-        st.write("- جبتي Leads و0 تأكيد = المشكل في Call Center/Offer")
-        st.code(f"""كتعاني من {probleme0 or 'المشكل ديالك'}؟ 😩
-{produit0 or 'المنتج'} كيعاونك، وأكثر من 500 واحد في المغرب جربوه.
-✅ التوصيل فابور اليوم فقط
-✅ الدفع عند التوصيل - ما تخلص حتى يوصلك
-👉 كليكي على الزر دابا، العرض كيسالي اليوم!
-الثمن: {prix_vente0:.0f} DH فقط""", language="text")
 
 # ================= TAB 1 - METRICS =================
 with tab1:
-    st.subheader("📊 Metrics ديال Media Buyer")
-    st.write("حط ملف CSV من Ads Manager. كلشي بالدولار: Spend, CPL, Breakeven, Target.")
+    st.subheader("📊 1. الحملة - واش رابح ولا خاسر؟")
+    st.info("شنو تدير هنا: حط ملف Export من Meta Ads، ودخل Confirmation وDelivered ديالك لتحت. غادي يقول ليك CPL وBreakeven وTarget، وواش تسكيلي ولا تصلح ولا تحبس.")
     c1, c2 = st.columns(2)
     with c1:
         taux = st.number_input("التحويل AreMedia (DH)", min_value=0.0, value=10.80, step=0.10, key="taux_tab1")
@@ -412,16 +366,15 @@ with tab1:
             st.warning("🔧 FIX IT - صلح المشكل، ما تحبس ما تسكيلي.")
         st.write(f"Hook: {hook:.1f}% | Hold: {hold:.1f}% | CTR: {ctr_link:.2f}% | CPL: {cpl_usd:.2f} $ | Target: {target_cpl:.2f} $ | Breakeven: {max_cpl_usd:.2f} $ | CPM: {cpm:.2f} $ | CPC: {cpc_link:.2f} $")
 
-# ================= TAB 2 - VIDEO PRO =================
+# ================= TAB 2 - VIDEO =================
 with tab2:
-    st.subheader("🎬 تحليل الفيديو + سكريبت واجد للتصوير")
-    st.write("هاد الصفحة ما كتسمعش الفيديو بوحدها. عمر الأجوبة، وغادي تعطيك نقطة من 10، شنو تصلح، سكريبت كامل، 3 Hooks، وAd Copy واجد.")
-
+    st.subheader("🎬 2. الفيديو - واش واجد قبل ما تصرف؟")
+    st.info("شنو تدير هنا: عمر الأجوبة على الفيديو ديالك قبل ما تطلقو. غادي يعطيك نقطة من 10، شنو تصلح، سكريبت كامل بالدارجة، 3 Hooks، وAd Copy واجد.")
     c1, c2 = st.columns(2)
     with c1:
-        product = st.text_input("شنو المنتج؟", placeholder="مثال: كريم المفاصل", key="t2_prod")
+        product = st.text_input("شنو المنتج؟", placeholder="مثال: مكمل ألم المفاصل", key="t2_prod")
         problem_product = st.text_input("شنو المشكل اللي كيحل؟", placeholder="مثال: ألم الركبة ملي تنوض الصباح", key="t2_prob")
-        benefice = st.text_input("شنو النتيجة اللي كتبان؟", placeholder="مثال: كنتمشى بلا ألم في 7 أيام", key="t2_benef")
+        benefice = st.text_input("شنو النتيجة اللي كتبان؟", placeholder="مثال: كنتمشى ونطلع الدروج بلا ألم", key="t2_benef")
         audience = st.selectbox("شكون الجمهور؟", ["نساء 35-65", "رجال 35-65", "نساء 18-35", "رجال 18-35", "الأمهات", "رجال + نساء 35-65"], key="t2_aud")
         prix_video = st.number_input("ثمن البيع (DH)", min_value=0.0, value=269.0, key="t2_prix")
     with c2:
@@ -597,7 +550,8 @@ with tab2:
 
 # ================= TAB 3 =================
 with tab3:
-    st.subheader("✨ Hooks + سكريبت واتساب")
+    st.subheader("✨ 3. Hooks + واتساب")
+    st.info("شنو تدير هنا: دخل المنتج والمشكل والثمن، وخود 5 Hooks وسكريبت واتساب للتأكيد واجدين للكوبي.")
     p3 = st.text_input("شنو المنتج؟", key="t3_prod")
     prob3 = st.text_input("شنو المشكل؟", key="t3_prob")
     prix3 = st.number_input("ثمن البيع (DH)", min_value=0.0, value=269.0, key="t3_prix")
@@ -615,10 +569,10 @@ with tab3:
         st.write("**قال غالي:** ما تنقصش الثمن، قول الثمن فيه التوصيل والدفع عند التوصيل.")
         st.write("**قال نشاور:** قول نحجز ليك واحد؟ Stock كيسالي اليوم، ونعاود نعيط من بعد ساعتين.")
 
-# ================= TAB 4 - COD + COMPTABLE =================
+# ================= TAB 4 - COD =================
 with tab4:
-    st.subheader("🩺 COD + Comptable AreMedia")
-    st.write("دخل Leads وConfirmation وDelivered بيدك، وغادي يحسب ليك CONF وDELIV والربح، ويعلمك إلا كنتي خاسر.")
+    st.subheader("🩺 4. COD + الربح - واش رابح بالصح؟")
+    st.info("شنو تدير هنا: دخل Leads وConfirmation وDelivered بيدك، وCPL والثمن والتكلفة. غادي يحسب ليك CONF وDELIV والربح الصافي، ويعلمك إلا كنتي خاسر.")
     periode = st.radio("الأرقام ديال شنو؟", ["نهار واحد", "سيمانة", "شهر كامل"], horizontal=True, key="periode")
     jours = {"نهار واحد": 1, "سيمانة": 7, "شهر كامل": 30}[periode]
     c1, c2, c3 = st.columns(3)
@@ -713,7 +667,8 @@ with tab4:
 
 # ================= TAB 5 =================
 with tab5:
-    st.subheader("🌐 Landing Page")
+    st.subheader("🌐 5. الستور - واش الصفحة واجدة تبيع؟")
+    st.info("شنو تدير هنا: حط اللين ديال صفحة المنتج، وغادي يشوف السرعة والثمن وCTA والدفع عند التوصيل وReviews وBundle، ويعطيك نقطة من 10.")
     url_site = st.text_input("حط اللين ديال الستور", placeholder="https://example.store", key="lp_url")
     lp_imgs = st.file_uploader("ولا حط تصاور Landing Page", type=["png", "jpg", "jpeg", "webp"], accept_multiple_files=True, key="lp_imgs")
     if lp_imgs:
@@ -757,10 +712,11 @@ with tab5:
             except Exception as e:
                 st.error(f"ما قدرتش ندخل للستور: {e}")
 
-# ================= TAB 6 - STORE PRO =================
+# ================= TAB 6 - STORE =================
 with tab6:
-    st.subheader("🏪 مشاكل الستور - traks + Orders + probleme")
-    st.write("من Google Sheet: Fichier ثم Télécharger ثم Microsoft Excel (.xlsx)، ماشي CSV. حط الملف كامل، وغادي يقرا الأوراق الثلاثة بوحدو.")
+    st.subheader("🏪 6. مشاكل الستور - علاش الزوار ما كيطلبوش؟")
+    st.info("شنو تدير هنا: حمل الشيت كامل Excel من Google Sheet وحطو هنا. غادي يقرا traks وOrders وprobleme، ويقول ليك فين كيضيعو الزوار وشنو تصلح أولا.")
+    st.write("من Google Sheet: Fichier ثم Télécharger ثم Microsoft Excel (.xlsx)، ماشي CSV.")
     store_file = st.file_uploader("حط ملف الشيت Excel هنا", type=["xlsx", "xls", "csv"], key="store_sheet")
 
     if store_file is not None:
@@ -879,7 +835,6 @@ with tab6:
             col_sku = lower_cols.get("sku")
             col_phone = lower_cols.get("phone")
             col_address = lower_cols.get("address")
-            col_status = lower_cols.get("status")
             nb_orders = len(odf)
             prices = [clean_num(v) for v in odf[col_price]] if col_price else []
             revenue = sum(prices)
@@ -905,19 +860,7 @@ with tab6:
                 if missing > 0:
                     st.warning(f"⚠️ {missing} طلب ناقصو العنوان. أكد المدينة والعنوان في مكالمة التأكيد قبل ما تصيفط.")
 
-            if col_status:
-                st.write("**Status ديال الطلبات**")
-                status_counts = odf[col_status].dropna().astype(str).str.strip().str.lower().value_counts()
-                for name, total in status_counts.items():
-                    st.write(f"- **{name}**: {total} ({total/nb_orders*100:.0f}%)")
-                confirmed = sum(v for k, v in status_counts.items() if k in ["confirmed", "delivered", "returned"])
-                delivered = status_counts.get("delivered", 0)
-                if nb_orders:
-                    st.write(f"CONF من الشيت: **{confirmed/nb_orders*100:.0f}%**")
-                if confirmed:
-                    st.write(f"DELIV من الشيت: **{delivered/confirmed*100:.0f}%**")
-            else:
-                st.info("ℹ️ Confirmation وDelivered كتدخلهم بيدك في Tab 4، ما خاصك حتى عمود status هنا.")
+            st.info("ℹ️ Confirmation وDelivered كتدخلهم بيدك في Tab 4، ما خاصك حتى عمود status هنا.")
 
         # ---------- PROBLEME ----------
         if probleme_df is not None and len(probleme_df) > 0:
