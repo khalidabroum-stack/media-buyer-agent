@@ -18,137 +18,174 @@ st.markdown("""
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
 
 html, body, [class*="css"] {font-family: 'Cairo', sans-serif !important;}
-.stApp {background: #f1f5f9;}
-.block-container {max-width: 1180px; padding-top: 1rem; padding-bottom: 3rem;}
+.stApp {background: #eef2f7 !important; color: #0f172a !important;}
+.block-container {max-width: 1220px; padding-top: 1rem; padding-bottom: 3rem;}
 #MainMenu, footer, header {visibility: hidden;}
 
 .hero {
     direction: rtl;
-    background: linear-gradient(135deg, #020617 0%, #0f172a 55%, #052e16 100%);
+    background: radial-gradient(circle at 85% 0%, rgba(34,197,94,.35), transparent 34%),
+                linear-gradient(135deg, #020617 0%, #0f172a 58%, #052e16 100%);
     border: 1px solid #1e293b;
-    border-radius: 24px;
-    padding: 34px 28px 30px;
+    border-radius: 28px;
+    padding: 38px 30px 30px;
     text-align: center;
     color: white;
-    box-shadow: 0 18px 45px rgba(2, 6, 23, .35);
+    box-shadow: 0 22px 55px rgba(2,6,23,.38);
     margin-bottom: 18px;
 }
 .hero .badge {
     display: inline-block;
-    background: rgba(34,197,94,.15);
-    color: #4ade80;
-    border: 1px solid rgba(74,222,128,.45);
-    font-weight: 800;
+    background: rgba(34,197,94,.16);
+    color: #4ade80 !important;
+    border: 1px solid rgba(74,222,128,.5);
+    font-weight: 900;
     font-size: 13px;
-    padding: 5px 16px;
+    padding: 6px 18px;
     border-radius: 999px;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
 }
 .hero h1 {
-    font-size: 46px;
+    font-size: 50px;
     font-weight: 900;
     margin: 0;
-    color: white;
+    color: white !important;
     line-height: 1.2;
+    letter-spacing: .2px;
 }
-.hero h1 span {color: #22c55e;}
+.hero h1 span {color: #22c55e !important;}
 .hero p {
     font-size: 17px;
-    color: #cbd5e1;
-    margin: 10px auto 20px;
-    max-width: 720px;
+    color: #cbd5e1 !important;
+    margin: 12px auto 24px;
+    max-width: 760px;
+    line-height: 1.9;
 }
-.pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    max-width: 920px;
+    margin: 0 auto;
 }
-.pill {
+.stat {
     background: rgba(255,255,255,.07);
     border: 1px solid rgba(255,255,255,.14);
-    color: #e2e8f0;
-    border-radius: 999px;
-    padding: 8px 16px;
-    font-weight: 700;
-    font-size: 14px;
+    border-radius: 18px;
+    padding: 16px 10px;
+    backdrop-filter: blur(6px);
 }
-.pill b {color: #4ade80;}
+.stat .num {font-size: 24px; font-weight: 900; color: #4ade80 !important;}
+.stat .lab {font-size: 13px; font-weight: 700; color: #e2e8f0 !important; margin-top: 3px;}
 
 div[data-testid="stTabs"] {
     direction: rtl;
-    background: white;
+    background: white !important;
+    color: #0f172a !important;
     border: 1px solid #e2e8f0;
-    border-radius: 24px;
-    padding: 16px 20px 26px;
-    box-shadow: 0 14px 40px rgba(15,23,42,.10);
+    border-radius: 26px;
+    padding: 18px 22px 28px;
+    box-shadow: 0 16px 45px rgba(15,23,42,.11);
+}
+div[data-testid="stTabs"] p,
+div[data-testid="stTabs"] h1,
+div[data-testid="stTabs"] h2,
+div[data-testid="stTabs"] h3,
+div[data-testid="stTabs"] label,
+div[data-testid="stTabs"] li {
+    color: #0f172a !important;
 }
 div[data-testid="stTabs"] button[role="tab"] {
     font-family: 'Cairo', sans-serif !important;
-    font-weight: 800;
+    font-weight: 900;
     font-size: 15px;
-    color: #475569;
+    color: #475569 !important;
+    background: #f1f5f9;
     border-radius: 999px;
-    padding: 9px 15px;
-    margin-left: 4px;
+    padding: 10px 16px;
+    margin-left: 5px;
+    margin-bottom: 8px;
 }
 div[data-testid="stTabs"] button[role="tab"]:hover {
-    background: #f0fdf4;
-    color: #15803d;
+    background: #dcfce7;
+    color: #15803d !important;
 }
 div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
-    background: linear-gradient(90deg, #16a34a, #22c55e);
-    color: white;
-    box-shadow: 0 8px 20px rgba(34,197,94,.35);
+    background: linear-gradient(90deg, #16a34a, #22c55e) !important;
+    color: white !important;
+    box-shadow: 0 10px 24px rgba(34,197,94,.38);
 }
+div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] p {color: white !important;}
 div[data-testid="stMarkdownContainer"] {direction: rtl; text-align: right;}
+
+div[data-testid="stTabs"] input,
+div[data-testid="stTabs"] textarea,
+div[data-testid="stTabs"] div[data-baseweb="select"] > div {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 13px !important;
+}
+div[data-testid="stTabs"] input::placeholder,
+div[data-testid="stTabs"] textarea::placeholder {color: #94a3b8 !important;}
+div[data-testid="stNumberInput"] button {
+    background: #e2e8f0 !important;
+    color: #0f172a !important;
+}
+
 div[data-testid="stMetric"] {
-    background: linear-gradient(180deg, #f0fdf4, #dcfce7);
+    background: linear-gradient(180deg, #f0fdf4, #dcfce7) !important;
     border: 1px solid #86efac;
     border-radius: 18px;
     padding: 16px;
     text-align: center;
 }
+div[data-testid="stMetric"] * {color: #14532d !important;}
+
 .stButton > button {
     width: 100%;
-    border-radius: 14px;
+    border-radius: 15px;
     font-family: 'Cairo', sans-serif !important;
     font-weight: 900;
     font-size: 16px;
-    padding: 13px;
+    padding: 14px;
     border: none;
 }
 .stButton > button[kind="primary"] {
-    background: linear-gradient(90deg, #16a34a, #22c55e);
-    color: white;
-    box-shadow: 0 10px 24px rgba(34,197,94,.35);
+    background: linear-gradient(90deg, #16a34a, #22c55e) !important;
+    color: white !important;
+    box-shadow: 0 12px 28px rgba(34,197,94,.36);
 }
+.stButton > button[kind="primary"] p {color: white !important;}
+
 div[data-testid="stFileUploader"] {
-    background: #f8fafc;
+    background: #f8fafc !important;
     border: 2px dashed #86efac;
     border-radius: 18px;
     padding: 12px;
 }
-input, textarea, select {border-radius: 12px !important;}
+div[data-testid="stFileUploader"] * {color: #334155 !important;}
 div[data-testid="stAlert"] {direction: rtl; border-radius: 16px;}
+hr {border-color: #e2e8f0 !important;}
 
-@media (max-width: 640px) {
-    .hero {padding: 26px 16px 24px; border-radius: 20px;}
-    .hero h1 {font-size: 31px;}
+@media (max-width: 700px) {
+    .hero {padding: 28px 16px 24px; border-radius: 22px;}
+    .hero h1 {font-size: 32px;}
     .hero p {font-size: 15px;}
-    .pill {font-size: 13px; padding: 7px 12px;}
+    .stats {grid-template-columns: repeat(2, 1fr);}
+    div[data-testid="stTabs"] {padding: 14px 14px 22px; border-radius: 20px;}
 }
 </style>
 
 <div class="hero">
-    <div class="badge">● خدام دابا</div>
+    <div class="badge">● المنصة خدامة دابا</div>
     <h1>🤖 Media Buyer <span>Agent</span></h1>
-    <p>الحملة + الفيديو + الكوبي + السكيلينغ + مشاكل الستور، كلشي مرتب في بلاصة وحدة</p>
-    <div class="pills">
-        <div class="pill">📊 تحليل <b>الحملة</b></div>
-        <div class="pill">🎬 تحليل <b>الفيديو</b></div>
-        <div class="pill">🩺 <b>COD</b> + سكيلينغ</div>
-        <div class="pill">🏪 مشاكل <b>الستور</b></div>
+    <p>منصة وحدة للحملة، الفيديو، الكوبي، COD، السكيلينغ ومشاكل الستور. دخل الأرقام ديالك، وخود القرار: نطفي، نصلح، ولا نسكيلي.</p>
+    <div class="stats">
+        <div class="stat"><div class="num">8</div><div class="lab">أدوات في منصة وحدة</div></div>
+        <div class="stat"><div class="num">CPL</div><div class="lab">تحليل الحملة والفيديو</div></div>
+        <div class="stat"><div class="num">COD</div><div class="lab">التأكيد والتوصيل والربح</div></div>
+        <div class="stat"><div class="num">🏪</div><div class="lab">مشاكل الستور بالتراكر</div></div>
     </div>
 </div>
 """, unsafe_allow_html=True)
