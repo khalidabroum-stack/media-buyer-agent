@@ -52,7 +52,6 @@ html, body, [class*="css"] {font-family: 'Cairo', sans-serif !important;}
     color: #ffffff !important;
     line-height: 1.2;
 }
-.hero h1 span {color: #22c55e !important;}
 .hero p {
     font-size: 17px;
     color: #cbd5e1 !important;
@@ -117,7 +116,7 @@ div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
 div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] p {color: white !important;}
 div[data-testid="stMarkdownContainer"] {direction: rtl; text-align: right;}
 
-/* ===== تصحيح الألوان على المنصة كاملة ===== */
+/* ===== كلشي أبيض والكتابة باينة ===== */
 div[data-testid="stTabs"] input,
 div[data-testid="stTabs"] textarea,
 div[data-testid="stTabs"] div[data-baseweb="select"] > div,
@@ -135,20 +134,26 @@ div[data-testid="stNumberInput"] button {
 }
 div[data-baseweb="popover"],
 div[data-baseweb="menu"],
-ul[data-baseweb="menu"] {
-    background: white !important;
-}
+ul[data-baseweb="menu"] {background: white !important;}
 div[data-baseweb="popover"] *,
 div[data-baseweb="menu"] * {color: #0f172a !important;}
 li[role="option"]:hover {background: #dcfce7 !important;}
 
-div[data-testid="stAlert"] {
-    background: #eff6ff !important;
+div[data-testid="stAlert"],
+div[data-testid="stAlert"] > div,
+div[data-testid="stAlertContainer"],
+div[data-testid="stAlertContainer"] > div {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
     border: 1px solid #93c5fd !important;
     border-radius: 16px !important;
     direction: rtl;
 }
-div[data-testid="stAlert"] * {color: #1e3a8a !important;}
+div[data-testid="stAlert"] *,
+div[data-testid="stAlertContainer"] * {
+    color: #1e3a8a !important;
+    background: transparent !important;
+}
 
 div[data-testid="stFileUploader"] {
     background: #f8fafc !important;
@@ -215,7 +220,7 @@ hr {border-color: #e2e8f0 !important;}
 
 <div class="hero">
     <div class="badge">● المنصة خدامة دابا</div>
-    <h1>🤖 Media Buyer <span>Agent</span></h1>
+    <h1 style="color:#ffffff !important;">🤖 Media Buyer <span style="color:#22c55e !important;">Agent</span></h1>
     <p>منصة وحدة للحملة، الفيديو، الكوبي، COD، السكيلينغ ومشاكل الستور. دخل الأرقام ديالك، وخود القرار: نطفي، نصلح، ولا نسكيلي.</p>
     <div class="stats">
         <div class="stat"><div class="num">8</div><div class="lab">أدوات في منصة وحدة</div></div>
@@ -978,7 +983,11 @@ with tab6:
 with tab7:
     st.subheader("🏪 مشاكل الستور - التراكر + شنو قالو الكليان")
     st.write("حمل الشيت كامل Excel، وحطو هنا. هو غادي يقرا ورقة traks وورقة probleme بوحدو.")
-    st.info("من Google Sheet: Fichier ثم Télécharger ثم Microsoft Excel (.xlsx). ماشي CSV، حيت CSV كيحمل غير ورقة وحدة.")
+    st.markdown("""
+    <div style="direction:rtl; background:#ffffff; border:1px solid #93c5fd; border-radius:16px; padding:14px 18px; color:#1e3a8a; font-weight:700;">
+    من Google Sheet: Fichier ثم Télécharger ثم Microsoft Excel (.xlsx). ماشي CSV، حيت CSV كيحمل غير ورقة وحدة.
+    </div>
+    """, unsafe_allow_html=True)
     store_file = st.file_uploader("📁 حط ملف الشيت Excel هنا", type=["xlsx", "xls", "csv"], key="store_sheet")
     if store_file is not None:
         trackers, problems_list = [], []
