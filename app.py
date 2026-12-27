@@ -259,11 +259,12 @@ with tab1:
 
     st.divider()
     st.subheader("💰 القرار بالدولار - واش رابح ولا خاسر؟")
+    st.write("دخل Confirmation وDelivered ديالك بيدك، وهو غادي يعلمك إلا كنتي خاسر.")
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        conf_m = st.number_input("CONF ديالك (%)", min_value=1.0, max_value=100.0, value=50.0, key="conf_m")
+        conf_m = st.number_input("Confirmation CONF (%)", min_value=1.0, max_value=100.0, value=50.0, key="conf_m")
     with c2:
-        deliv_m = st.number_input("DELIV ديالك (%)", min_value=1.0, max_value=100.0, value=40.0, key="deliv_m")
+        deliv_m = st.number_input("Delivered DELIV (%)", min_value=1.0, max_value=100.0, value=40.0, key="deliv_m")
     with c3:
         prix_m = st.number_input("ثمن البيع (DH)", min_value=0.0, value=269.0, key="prix_m")
         cout_m = st.number_input("ثمن الشراء (DH)", min_value=0.0, value=49.0, key="cout_m")
@@ -298,7 +299,7 @@ with tab1:
         elif cpl_usd < max_cpl_usd:
             st.warning(f"🐢 SCALE بشوية - CPL {cpl_usd:.2f} $ فوق Target {target_cpl:.2f} $ وتحت Breakeven {max_cpl_usd:.2f} $. رابح ولكن قريب للخطر، سكيلي غير +10% إلا كان ثابت.")
         else:
-            st.error(f"🛑 ما تسكيليش - CPL {cpl_usd:.2f} $ فايت Breakeven {max_cpl_usd:.2f} $. راك خاسر، صلح ولا حبس.")
+            st.error(f"🛑 راك خاسر - CPL {cpl_usd:.2f} $ فايت Breakeven {max_cpl_usd:.2f} $ بـ Confirmation {conf_m:.0f}% وDelivered {deliv_m:.0f}%. ما تسكيليش، صلح ولا حبس.")
     else:
         st.info(f"باقي ما عندك Lead. Target ديالك {target_cpl:.2f} $ وBreakeven {max_cpl_usd:.2f} $. إلا فات CPL Breakeven راك خاسر.")
 
@@ -404,9 +405,9 @@ with tab1:
         elif leads > 0 and cpl_usd > 0 and cpl_usd < max_cpl_usd:
             st.warning(f"🐢 SCALE بشوية +10% - CPL {cpl_usd:.2f} $ بين Target {target_cpl:.2f} $ وBreakeven {max_cpl_usd:.2f} $. رابح ولكن قريب للخطر. سكيلي غير بشوية: {current_budget:.0f} $ -> {current_budget*1.1:.0f} $ -> {current_budget*1.21:.0f} $، وراقب CPL كل نهار. إلا فات Breakeven وقف.")
         elif hook < 20 and ctr_link < 0.8 and cpl_usd > max_cpl_usd * 1.3 and days >= 3:
-            st.error(f"🛑 KILL IT - CPL {cpl_usd:.2f} $ فايت Breakeven {max_cpl_usd:.2f} $ بزاف، وHook وCTR طايحين. حبسها وبدل الكرياتيف.")
+            st.error(f"🛑 KILL IT - راك خاسر، CPL {cpl_usd:.2f} $ فايت Breakeven {max_cpl_usd:.2f} $ بزاف، وHook وCTR طايحين. حبسها وبدل الكرياتيف.")
         elif leads > 0 and cpl_usd >= max_cpl_usd:
-            st.error(f"🛑 ما تسكيليش - CPL {cpl_usd:.2f} $ فايت Breakeven {max_cpl_usd:.2f} $. راك خاسر. صلح المشكل اللي باين في التشخيص الفوق، ولا حبسها إلا بقات هاكا 3 أيام.")
+            st.error(f"🛑 راك خاسر، ما تسكيليش - CPL {cpl_usd:.2f} $ فايت Breakeven {max_cpl_usd:.2f} $. صلح المشكل اللي باين في التشخيص الفوق، ولا حبسها إلا بقات هاكا 3 أيام.")
         else:
             st.warning("🔧 FIX IT - صلح المشكل، ما تحبس ما تسكيلي.")
         st.write(f"Hook: {hook:.1f}% | Hold: {hold:.1f}% | CTR: {ctr_link:.2f}% | CPL: {cpl_usd:.2f} $ | Target: {target_cpl:.2f} $ | Breakeven: {max_cpl_usd:.2f} $ | CPM: {cpm:.2f} $ | CPC: {cpc_link:.2f} $")
@@ -617,6 +618,7 @@ with tab3:
 # ================= TAB 4 - COD + COMPTABLE =================
 with tab4:
     st.subheader("🩺 COD + Comptable AreMedia")
+    st.write("دخل Leads وConfirmation وDelivered بيدك، وغادي يحسب ليك CONF وDELIV والربح، ويعلمك إلا كنتي خاسر.")
     periode = st.radio("الأرقام ديال شنو؟", ["نهار واحد", "سيمانة", "شهر كامل"], horizontal=True, key="periode")
     jours = {"نهار واحد": 1, "سيمانة": 7, "شهر كامل": 30}[periode]
     c1, c2, c3 = st.columns(3)
@@ -626,7 +628,7 @@ with tab4:
         location_mois = st.number_input("كراء الحساب في الشهر (DH)", min_value=0.0, value=700.0, key="loc4")
     with c2:
         leads4 = st.number_input("عدد Leads", min_value=0, value=100, key="leads4")
-        confirmes4 = st.number_input("عدد Confirmés", min_value=0, value=55, key="conf4")
+        confirmes4 = st.number_input("عدد Confirmés - Confirmation", min_value=0, value=55, key="conf4")
         delivered4 = st.number_input("عدد Delivered", min_value=0, value=28, key="deliv4")
         cpl_usd4 = st.number_input("CPL بالدولار ($)", min_value=0.0, value=0.40, step=0.05, key="cpl4")
     with c3:
@@ -660,7 +662,9 @@ with tab4:
     marge = prix4 - cout4 - livraison4
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("CONF", f"{conf_rate:.1f}%")
+    m1.caption(f"{confirmes4} من {leads4} Lead")
     m2.metric("DELIV", f"{deliv_rate:.1f}%")
+    m2.caption(f"{delivered4} من {confirmes4} Confirmé")
     m3.metric("CPL", f"{cpl_usd4:.2f} $")
     m4.metric("الرجوع", f"{retours}")
     st.write(f"الإشهار: {ads_usd:.2f} $ + Fees {fees4:.0f}%")
@@ -669,13 +673,15 @@ with tab4:
     m2.metric("Total Coûts", f"{cout_total:.0f} DH")
     m3.metric("Profit Net", f"{profit:.0f} DH")
     if profit > 0:
-        st.success(f"🎉 رابح {profit:.0f} DH في {periode}")
+        st.success(f"🎉 رابح {profit:.0f} DH في {periode} - Confirmation {conf_rate:.0f}% وDelivered {deliv_rate:.0f}%")
     elif profit < 0:
-        st.error(f"📉 خاسر {abs(profit):.0f} DH في {periode}")
+        st.error(f"🛑 راك خاسر {abs(profit):.0f} DH في {periode} - Confirmation {conf_rate:.0f}% وDelivered {deliv_rate:.0f}% وCPL {cpl_usd4:.2f} $. ما تسكيليش حتى تصلح.")
     if leads4:
         be_usd = (delivered4 * marge - retours * retour4 + nb_up * (prix_up - cout_up) - location) / (leads4 * taux4 * (1 + fees4/100))
         st.metric("Breakevent CPL", f"{be_usd:.2f} $")
         st.caption(f"CPL ديالك: {cpl_usd4:.2f} $")
+        if cpl_usd4 > be_usd:
+            st.error(f"🛑 CPL ديالك {cpl_usd4:.2f} $ فايت Breakeven {be_usd:.2f} $، راك خاسر في كل Lead.")
     if conf_rate < 60 and leads4:
         st.warning("⚠️ CONF طايح: عيط في أقل من 5 دقايق، من نمرة 06، وسول واش الفلوس واجدين.")
     if deliv_rate < 65 and confirmes4:
@@ -911,7 +917,7 @@ with tab6:
                 if confirmed:
                     st.write(f"DELIV من الشيت: **{delivered/confirmed*100:.0f}%**")
             else:
-                st.info("ℹ️ ما كاينش عمود status في Orders. زيد عمود سميه status وكتب فيه new / confirmed / delivered / returned / cancelled، وغادي نحسب ليك CONF وDELIV من الشيت نيشان.")
+                st.info("ℹ️ Confirmation وDelivered كتدخلهم بيدك في Tab 4، ما خاصك حتى عمود status هنا.")
 
         # ---------- PROBLEME ----------
         if probleme_df is not None and len(probleme_df) > 0:
