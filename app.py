@@ -3,7 +3,6 @@ import pandas as pd
 import re
 import time
 import urllib.request
-from urllib.parse import urlparse, parse_qs
 
 st.set_page_config(page_title="Media Buyer Agent", page_icon="🤖", layout="wide")
 
@@ -54,10 +53,10 @@ div[data-baseweb="popover"] *, div[data-baseweb="menu"] * {color: #0f172a !impor
 </div>
 """, unsafe_allow_html=True)
 
-tab0, tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
+tab0, tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "🟢 0. ابدا هنا", "📊 1. Metrics Media Buyer", "🎬 2. تحليل الفيديو",
     "✨ 3. Hooks + واتساب", "🩺 4. COD + Comptable", "🌐 5. Landing Page",
-    "🕵️ 6. Spy", "🏪 7. مشاكل الستور"
+    "🏪 6. مشاكل الستور"
 ])
 
 # ================= TAB 0 =================
@@ -421,7 +420,7 @@ with tab2:
     with c1:
         product = st.text_input("شنو المنتج؟", placeholder="مثال: كريم المفاصل", key="t2_prod")
         problem_product = st.text_input("شنو المشكل اللي كيحل؟", placeholder="مثال: ألم الركبة ملي تنوض الصباح", key="t2_prob")
-        benefice = st.text_input("شنو النتيجة اللي كيبان؟", placeholder="مثال: كنتمشى بلا ألم في 7 أيام", key="t2_benef")
+        benefice = st.text_input("شنو النتيجة اللي كتبان؟", placeholder="مثال: كنتمشى بلا ألم في 7 أيام", key="t2_benef")
         audience = st.selectbox("شكون الجمهور؟", ["نساء 35-65", "رجال 35-65", "نساء 18-35", "رجال 18-35", "الأمهات", "رجال + نساء 35-65"], key="t2_aud")
         prix_video = st.number_input("ثمن البيع (DH)", min_value=0.0, value=269.0, key="t2_prix")
     with c2:
@@ -752,31 +751,8 @@ with tab5:
             except Exception as e:
                 st.error(f"ما قدرتش ندخل للستور: {e}")
 
-# ================= TAB 6 =================
+# ================= TAB 6 - STORE =================
 with tab6:
-    st.subheader("🕵️ Spy على منافس")
-    spy_url = st.text_input("حط lien ديال المنافس", placeholder="https://example.com/products/...", key="spy_url")
-    if st.button("🤖 حلل هاد السيت", type="primary", key="btn_spy"):
-        raw = spy_url.strip()
-        if not raw:
-            st.error("حط lien صحيح")
-        else:
-            if not raw.startswith("http"):
-                raw = "https://" + raw
-            u = urlparse(raw)
-            qs = parse_qs(u.query)
-            domain = u.netloc.replace("www.", "")
-            is_paid = bool(qs.get("fbclid")) or "paid" in str(qs.get("utm_medium", "")) or "fb" in str(qs.get("utm_source", ""))
-            st.write(f"🌐 الدومين: **{domain}**")
-            st.write(f"📦 الصفحة: **{u.path or '/'}**")
-            st.write("💰 خدام بـ Paid Ads" if is_paid else "🌱 ما باينش Paid من اللين")
-            if qs.get("utm_campaign"):
-                st.write(f"🎯 Campaign: {qs['utm_campaign'][0]}")
-            st.markdown(f"[SimilarWeb](https://www.similarweb.com/website/{domain}/) | [Hypestat](https://hypestat.com/info/{domain}) | [Meta Ad Library MA](https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=MA&q={domain})")
-            st.write("إلا الإعلان خدام 2-3 سيمانات وما حبسش، غالبا كيبيع. إلا إعلان واحد وFollowers قلال، باقي كيجرب.")
-
-# ================= TAB 7 =================
-with tab7:
     st.subheader("🏪 مشاكل الستور - التراكر + شنو قالو الكليان")
     st.write("من Google Sheet: Fichier ثم Télécharger ثم Microsoft Excel (.xlsx)، ماشي CSV.")
     store_file = st.file_uploader("حط ملف الشيت Excel هنا", type=["xlsx", "xls", "csv"], key="store_sheet")
