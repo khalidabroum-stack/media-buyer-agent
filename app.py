@@ -305,6 +305,52 @@ with tab1:
         st.info(f"باقي ما عندك Lead. إلا فات CPL ديالك {max_cpl_usd:.2f} $، راك خاسر بهاد الثمن وCONF وDELIV.")
 
     st.divider()
+    st.subheader("🩺 التشخيص - فين كاين المشكل بالضبط؟")
+
+    if spend_usd == 0 and impressions == 0:
+        st.info("باقي ما كاين حتى رقم. رفع ملف Export من الفوق، وغادي نقول ليك فين المشكل.")
+    elif spend_dh < 150:
+        st.info(f"⏳ باقي بكري على الحكم. صرفتي غير {spend_dh:.0f} DH حقيقية. خليها حتى 300-400 DH عاد شوف التشخيص.")
+    elif hook > 0 and hook < 25:
+        st.error("🔴 المشكل الرئيسي: الفيديو - Hook")
+        st.write(f"Hook عندك **{hook:.1f}%**، خاصو يكون فوق **25%**. الناس كيسكروليو قبل ما يفهمو المنتج.")
+        st.write("**الحل:** بدل غير أول 3 ثواني، بدا بالمشكل نيشان بلا سلام بلا مقدمة.")
+        st.write("**ما تقيسش:** الستور وAd Copy دابا، حيت الناس أصلا ما كيوصلو ليهم.")
+    elif hold > 0 and hold < 30:
+        st.error("🔴 المشكل الرئيسي: الفيديو - Hold")
+        st.write(f"Hook مزيان **{hook:.1f}%**، ولكن Hold غير **{hold:.1f}%**، خاصو يكون فوق **30%**. الناس كيوقفو ومن بعد كيخرجو بكري.")
+        st.write(f"Video: 25% {v25:.1f}% | 50% {v50:.1f}% | 75% {v75:.1f}% | 100% {v100:.1f}%")
+        st.write("**الحل:** قصر الفيديو، قدم الثمن والعرض قبل 10 ثواني، وحيد الهضرة الزايدة في الوسط.")
+        st.write("**ما تقيسش:** أول 3 ثواني، راهم خدامين.")
+    elif impressions > 0 and ctr_link < 1:
+        st.error("🟠 المشكل الرئيسي: CTA / Ad Copy / العرض")
+        st.write(f"الناس كيتفرجو Hook **{hook:.1f}%**، ولكن CTR Link غير **{ctr_link:.2f}%**، خاصو يكون فوق **1%**. كيتفرجو وما كيكليكيوش.")
+        st.write("**الحل:** قول في آخر الفيديو كليكي دابا، بين الثمن والعرض، وزيد في Ad Copy: التوصيل فابور + الدفع عند التوصيل + العرض كيسالي اليوم.")
+        st.write("**ما تقيسش:** الستور دابا، حيت الناس ما كيدخلوش ليه أصلا.")
+    elif frequency >= 3:
+        st.warning("🟠 المشكل الرئيسي: الكرياتيف عيا")
+        st.write(f"Frequency عندك **{frequency:.1f}**، يعني نفس الواحد شاف الإعلان بزاف. الأرقام غادي يبداو يطيحو وخا الفيديو كان مزيان.")
+        st.write("**الحل:** دخل فيديو جديد بنفس الزاوية، ولا وسع الجمهور.")
+        st.write("**ما تقيسش:** الثمن والستور، المشكل في التكرار.")
+    elif bounce > 70 or (clicks_link > 0 and click_to_lead < 20):
+        st.error("🟠 المشكل الرئيسي: الستور")
+        st.write(f"الفيديو خدام Hook **{hook:.1f}%** وCTR **{ctr_link:.2f}%**، ولكن Bounce **{bounce:.0f}%** وClick → Lead **{click_to_lead:.1f}%**. الناس كيكليكيو وما كيعمروش.")
+        st.write("**الحل:** راجع أول الصفحة: الثمن واضح؟ الدفع عند التوصيل باين؟ الفورم قصير؟ نفس الوعد ديال الفيديو كاين في الصفحة؟")
+        st.write("**ما تقيسش:** الفيديو، راه خدام وكيجيب الكليك.")
+    elif leads > 0 and cpl_dh > max_cpl_dh:
+        st.error("🛑 المشكل الرئيسي: CPL غالي على المارج")
+        st.write(f"CPL عندك **{cpl_dh:.2f} DH**، وأقصى CPL تقدر تخلص هو **{max_cpl_dh:.2f} DH**. وخا تجيب Leads، راك خاسر.")
+        st.write("**الحل:** يا تزيد الثمن ولا Bundle، يا تنقص ثمن الشراء، يا تحسن CONF وDELIV. ما تسكيليش دابا.")
+    elif leads > 0 and cpl_dh <= max_cpl_dh * 0.7:
+        st.success("🚀 ما كاين حتى مشكل كبير - الحملة رابحة")
+        st.write(f"Hook **{hook:.1f}%** | CTR **{ctr_link:.2f}%** | CPL **{cpl_dh:.2f} DH** وأقصى CPL **{max_cpl_dh:.2f} DH**.")
+        st.write("**الحل:** سكيلي +20% بشوية، وراقب CPL كل نهار.")
+    else:
+        st.warning("⚠️ الحملة قريبة، ولكن باقي ما رابحاش مزيان")
+        st.write(f"Hook **{hook:.1f}%** | Hold **{hold:.1f}%** | CTR **{ctr_link:.2f}%** | CPL **{cpl_dh:.2f} DH** | أقصى CPL **{max_cpl_dh:.2f} DH**")
+        st.write("**الحل:** خليها خدامة نهار آخر، وصلح أضعف رقم باين عندك الفوق.")
+
+    st.divider()
     c1, c2 = st.columns(2)
     with c1:
         target_cpl = st.number_input("Target CPL (DH)", min_value=0.0, value=20.0, key="tcpl")
