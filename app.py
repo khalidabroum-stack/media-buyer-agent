@@ -71,20 +71,19 @@ with tab0:
         prix_vente0 = st.number_input("4. ثمن البيع (DH)", min_value=0.0, value=269.0, key="t0_prix")
         prix_cout0 = st.number_input("5. ثمن الشراء + التوصيل (DH)", min_value=0.0, value=114.0, key="t0_cout")
     with c2:
-        budget0 = st.number_input("6. Budget التيست (DH/نهار)", min_value=0.0, value=150.0, key="t0_bud")
+        budget0 = st.number_input("6. Budget التيست ($/نهار)", min_value=0.0, value=15.0, key="t0_bud")
         nb_videos0 = st.number_input("7. شحال عندك من فيديو؟", min_value=1, value=3, key="t0_vid")
         target0 = st.selectbox("8. شكون Target؟", ["نساء 35-65", "رجال 35-65", "نساء 18-35", "رجال 18-35", "الأمهات", "رجال + نساء 35-65"], key="t0_target")
         page0 = st.selectbox("9. الصفحة؟", ["جديدة - 0 متابع", "قديمة وفيها تفاعل", "قديمة وميتة"], key="t0_page")
         ville0 = st.selectbox("10. فين غادي تبيع؟", ["المغرب كامل", "كازا + الرباط + طنجة", "مدينة وحدة"], key="t0_ville")
     if st.button("🤖 عطيني الاستراتيجية كاملة", type="primary", key="btn_t0"):
         marge0 = prix_vente0 - prix_cout0
-        cpl_min, cpl_max, cpl_bad = (10, 18, 30) if prix_vente0 <= 180 else (12, 22, 45) if prix_vente0 <= 280 else (18, 32, 55)
         st.divider()
         st.subheader(f"📋 استراتيجية {produit0 or 'المنتج ديالك'}")
         if first_time == "إيه، أول مرة":
-            st.warning("⚠️ أول مرة؟ أول 3 أيام Warm-up: صفحة فيها 3 بوستات، عاد أطلق بـ 150-200 DH/نهار.")
+            st.warning("⚠️ أول مرة؟ أول 3 أيام Warm-up: صفحة فيها 3 بوستات، عاد أطلق بـ 15-20 $/نهار.")
         elif first_time == "لا، تبانا / تقيد":
-            st.error("🚨 الحساب تبانا؟ بدل الفيديو والصفحة، وسخن الحساب الجديد بـ 50 DH/نهار لمدة يومين.")
+            st.error("🚨 الحساب تبانا؟ بدل الفيديو والصفحة، وسخن الحساب الجديد بـ 5 $/نهار لمدة يومين.")
         else:
             st.success("✅ حساب قديم وخدام، تقدر تطلق نيشان.")
         st.write(f"**المارج:** {marge0:.0f} DH في البياسة")
@@ -95,9 +94,9 @@ with tab0:
         else:
             st.success("✅ المارج مزيان، تقدر تسكيلي.")
         st.write(f"**Structure:** Campaign Sales/Leads، 3 Ad Sets، كل واحد فيديو، {target0}، {ville0}، Broad بلا اهتمامات ضيقة، Advantage+ Placements.")
-        st.write(f"**CPL مزيان:** {cpl_min}-{cpl_max} DH | **CPL خايب:** فوق {cpl_bad} DH لمدة يومين = طفي")
-        st.write("- صرفتي 50 DH و0 Lead = طفي Ad Set، المشكل في Hook")
-        st.write("- صرفتي 100 DH وCTR أقل من 1% = المشكل في الفيديو/CTA")
+        st.write("**Target CPL:** 1.70 $ | **Breakeven:** 2.60 $ | فوق 2.60 $ لمدة يومين = طفي")
+        st.write("- صرفتي 5 $ و0 Lead = طفي Ad Set، المشكل في Hook")
+        st.write("- صرفتي 10 $ وCTR أقل من 1% = المشكل في الفيديو/CTA")
         st.write("- جبتي Leads و0 تأكيد = المشكل في Call Center/Offer")
         st.code(f"""كتعاني من {probleme0 or 'المشكل ديالك'}؟ 😩
 {produit0 or 'المنتج'} كيعاونك، وأكثر من 500 واحد في المغرب جربوه.
@@ -109,7 +108,7 @@ with tab0:
 # ================= TAB 1 - METRICS =================
 with tab1:
     st.subheader("📊 Metrics ديال Media Buyer")
-    st.write("حط ملف CSV من Ads Manager. الكود غادي يقرا: Hook, Hold, Video Rates, CTR Link, CPC Link, Bounce Rate.")
+    st.write("حط ملف CSV من Ads Manager. كلشي بالدولار: Spend, CPL, Breakeven, Target.")
     c1, c2 = st.columns(2)
     with c1:
         taux = st.number_input("التحويل AreMedia (DH)", min_value=0.0, value=10.80, step=0.10, key="taux_tab1")
@@ -215,9 +214,7 @@ with tab1:
         page_speed = st.number_input("Page speed", min_value=0.0, value=float(data.get("page_speed", 0)), step=0.1, key="m_speed")
         bounce = st.number_input("Bounce Rate (%)", min_value=0.0, value=float(data.get("bounce", 0)), step=0.1, key="m_bounce")
 
-    spend_dh = spend_usd * taux * (1 + fees / 100)
     cpl_usd = spend_usd / leads if leads > 0 else float(data.get("cost_per_result", 0))
-    cpl_dh = spend_dh / leads if leads > 0 else cpl_usd * taux * (1 + fees / 100)
     cpm = float(data.get("cpm", 0)) or (spend_usd / impressions * 1000 if impressions > 0 else 0)
     ctr_link = float(data.get("ctr_link", 0)) or (clicks_link / impressions * 100 if impressions > 0 else 0)
     cpc_link = float(data.get("cpc_link", 0)) or (spend_usd / clicks_link if clicks_link > 0 else 0)
@@ -226,10 +223,9 @@ with tab1:
 
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Amount Spent", f"{spend_usd:.2f} $")
-    m1.caption(f"{spend_dh:.0f} DH مع Fees")
     m2.metric("Results / Leads", f"{leads:.0f}")
     m3.metric("CPL", f"{cpl_usd:.2f} $")
-    m3.caption(f"{cpl_dh:.2f} DH حقيقي" if leads > 0 else "باقي ما كاين Lead")
+    m3.caption("Target 1.70 $ | Breakeven 2.60 $")
     m4.metric("CPM", f"{cpm:.2f} $")
 
     m1, m2, m3, m4 = st.columns(4)
@@ -263,7 +259,7 @@ with tab1:
         st.warning("⚠️ الناس كيكليكيو وما كيعمروش، راجع الستور والثمن والفورم.")
 
     st.divider()
-    st.subheader("💰 Metrics ديال القرار - واش رابح ولا خاسر؟")
+    st.subheader("💰 القرار بالدولار - واش رابح ولا خاسر؟")
     c1, c2, c3, c4 = st.columns(4)
     with c1:
         conf_m = st.number_input("CONF ديالك (%)", min_value=1.0, max_value=100.0, value=55.0, key="conf_m")
@@ -282,35 +278,35 @@ with tab1:
     marge_reelle = marge_m - retours_par_deliv * retour_m
     max_cpl_dh = marge_reelle * conf_r * deliv_r
     max_cpl_usd = max_cpl_dh / (taux * (1 + fees / 100)) if taux > 0 else 0
-    pub_par_deliv = cpl_dh / (conf_r * deliv_r) if conf_r > 0 and deliv_r > 0 else 0
-    profit_par_deliv = marge_reelle - pub_par_deliv
-    profit_par_lead = profit_par_deliv * conf_r * deliv_r
-    profit_attendu = profit_par_lead * leads
+    pub_par_deliv_usd = cpl_usd / (conf_r * deliv_r) if conf_r > 0 and deliv_r > 0 else 0
+    profit_par_deliv_usd = (marge_reelle / (taux * (1 + fees / 100))) - pub_par_deliv_usd if taux > 0 else 0
+    profit_par_lead_usd = profit_par_deliv_usd * conf_r * deliv_r
+    profit_attendu_usd = profit_par_lead_usd * leads
 
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("أقصى CPL تقدر تخلص", f"{max_cpl_usd:.2f} $")
-    m1.caption(f"{max_cpl_dh:.2f} DH")
-    m2.metric("الإعلان في بياسة موصلة", f"{pub_par_deliv:.0f} DH")
-    m3.metric("الربح في بياسة موصلة", f"{profit_par_deliv:.0f} DH")
-    m4.metric("الربح في كل Lead", f"{profit_par_lead:.2f} DH")
+    m1.metric("Breakeven CPL", f"{max_cpl_usd:.2f} $")
+    m1.caption("فوق هادا راك خاسر")
+    m2.metric("الإعلان في بياسة موصلة", f"{pub_par_deliv_usd:.2f} $")
+    m3.metric("الربح في بياسة موصلة", f"{profit_par_deliv_usd:.2f} $")
+    m4.metric("الربح في كل Lead", f"{profit_par_lead_usd:.2f} $")
 
-    if leads > 0 and cpl_dh > 0:
-        if cpl_dh < max_cpl_dh * 0.7:
-            st.success(f"🚀 SCALE - CPL {cpl_dh:.2f} DH وأقصى CPL {max_cpl_dh:.2f} DH. الربح المتوقع: {profit_attendu:.0f} DH")
-        elif cpl_dh < max_cpl_dh:
-            st.warning(f"⚠️ رابح ولكن قريب للخطر - CPL {cpl_dh:.2f} DH وأقصى CPL {max_cpl_dh:.2f} DH")
+    if leads > 0 and cpl_usd > 0:
+        if cpl_usd < max_cpl_usd * 0.7:
+            st.success(f"🚀 SCALE - CPL {cpl_usd:.2f} $ وBreakeven {max_cpl_usd:.2f} $. الربح المتوقع: {profit_attendu_usd:.2f} $")
+        elif cpl_usd < max_cpl_usd:
+            st.warning(f"⚠️ رابح ولكن قريب للخطر - CPL {cpl_usd:.2f} $ وBreakeven {max_cpl_usd:.2f} $")
         else:
-            st.error(f"🛑 خاسر - CPL {cpl_dh:.2f} DH فايت أقصى CPL {max_cpl_dh:.2f} DH. ما تسكيليش")
+            st.error(f"🛑 خاسر - CPL {cpl_usd:.2f} $ فايت Breakeven {max_cpl_usd:.2f} $. ما تسكيليش")
     else:
-        st.info(f"باقي ما عندك Lead. إلا فات CPL ديالك {max_cpl_usd:.2f} $، راك خاسر بهاد الثمن وCONF وDELIV.")
+        st.info(f"باقي ما عندك Lead. إلا فات CPL ديالك {max_cpl_usd:.2f} $، راك خاسر.")
 
     st.divider()
     st.subheader("🩺 التشخيص - فين كاين المشكل بالضبط؟")
 
     if spend_usd == 0 and impressions == 0:
         st.info("باقي ما كاين حتى رقم. رفع ملف Export من الفوق، وغادي نقول ليك فين المشكل.")
-    elif spend_dh < 150:
-        st.info(f"⏳ باقي بكري على الحكم. صرفتي غير {spend_dh:.0f} DH حقيقية. خليها حتى 300-400 DH عاد شوف التشخيص.")
+    elif spend_usd < 13:
+        st.info(f"⏳ باقي بكري على الحكم. صرفتي غير {spend_usd:.2f} $. خليها حتى 25-35 $ عاد شوف التشخيص.")
     elif hook > 0 and hook < 25:
         st.error("🔴 المشكل الرئيسي: الفيديو - Hook")
         st.write(f"Hook عندك **{hook:.1f}%**، خاصو يكون فوق **25%**. الناس كيسكروليو قبل ما يفهمو المنتج.")
@@ -329,7 +325,7 @@ with tab1:
         st.write("**ما تقيسش:** الستور دابا، حيت الناس ما كيدخلوش ليه أصلا.")
     elif frequency >= 3:
         st.warning("🟠 المشكل الرئيسي: الكرياتيف عيا")
-        st.write(f"Frequency عندك **{frequency:.1f}**، يعني نفس الواحد شاف الإعلان بزاف. الأرقام غادي يبداو يطيحو وخا الفيديو كان مزيان.")
+        st.write(f"Frequency عندك **{frequency:.1f}**، يعني نفس الواحد شاف الإعلان بزاف.")
         st.write("**الحل:** دخل فيديو جديد بنفس الزاوية، ولا وسع الجمهور.")
         st.write("**ما تقيسش:** الثمن والستور، المشكل في التكرار.")
     elif bounce > 70 or (clicks_link > 0 and click_to_lead < 20):
@@ -337,37 +333,37 @@ with tab1:
         st.write(f"الفيديو خدام Hook **{hook:.1f}%** وCTR **{ctr_link:.2f}%**، ولكن Bounce **{bounce:.0f}%** وClick → Lead **{click_to_lead:.1f}%**. الناس كيكليكيو وما كيعمروش.")
         st.write("**الحل:** راجع أول الصفحة: الثمن واضح؟ الدفع عند التوصيل باين؟ الفورم قصير؟ نفس الوعد ديال الفيديو كاين في الصفحة؟")
         st.write("**ما تقيسش:** الفيديو، راه خدام وكيجيب الكليك.")
-    elif leads > 0 and cpl_dh > max_cpl_dh:
-        st.error("🛑 المشكل الرئيسي: CPL غالي على المارج")
-        st.write(f"CPL عندك **{cpl_dh:.2f} DH**، وأقصى CPL تقدر تخلص هو **{max_cpl_dh:.2f} DH**. وخا تجيب Leads، راك خاسر.")
+    elif leads > 0 and cpl_usd > max_cpl_usd:
+        st.error("🛑 المشكل الرئيسي: CPL غالي على Breakeven")
+        st.write(f"CPL عندك **{cpl_usd:.2f} $**، وBreakeven ديالك هو **{max_cpl_usd:.2f} $**. وخا تجيب Leads، راك خاسر.")
         st.write("**الحل:** يا تزيد الثمن ولا Bundle، يا تنقص ثمن الشراء، يا تحسن CONF وDELIV. ما تسكيليش دابا.")
-    elif leads > 0 and cpl_dh <= max_cpl_dh * 0.7:
+    elif leads > 0 and cpl_usd <= max_cpl_usd * 0.7:
         st.success("🚀 ما كاين حتى مشكل كبير - الحملة رابحة")
-        st.write(f"Hook **{hook:.1f}%** | CTR **{ctr_link:.2f}%** | CPL **{cpl_dh:.2f} DH** وأقصى CPL **{max_cpl_dh:.2f} DH**.")
+        st.write(f"Hook **{hook:.1f}%** | CTR **{ctr_link:.2f}%** | CPL **{cpl_usd:.2f} $** وBreakeven **{max_cpl_usd:.2f} $**.")
         st.write("**الحل:** سكيلي +20% بشوية، وراقب CPL كل نهار.")
     else:
         st.warning("⚠️ الحملة قريبة، ولكن باقي ما رابحاش مزيان")
-        st.write(f"Hook **{hook:.1f}%** | Hold **{hold:.1f}%** | CTR **{ctr_link:.2f}%** | CPL **{cpl_dh:.2f} DH** | أقصى CPL **{max_cpl_dh:.2f} DH**")
+        st.write(f"Hook **{hook:.1f}%** | Hold **{hold:.1f}%** | CTR **{ctr_link:.2f}%** | CPL **{cpl_usd:.2f} $** | Breakeven **{max_cpl_usd:.2f} $**")
         st.write("**الحل:** خليها خدامة نهار آخر، وصلح أضعف رقم باين عندك الفوق.")
 
     st.divider()
     c1, c2 = st.columns(2)
     with c1:
-        target_cpl = st.number_input("Target CPL (DH)", min_value=0.0, value=20.0, key="tcpl")
+        target_cpl = st.number_input("Target CPL ($)", min_value=0.0, value=1.70, step=0.10, key="tcpl")
     with c2:
-        current_budget = st.number_input("Budget دابا (DH/نهار)", min_value=0.0, value=200.0, key="bud")
+        current_budget = st.number_input("Budget دابا ($/نهار)", min_value=0.0, value=20.0, key="bud")
         days = st.number_input("شحال من نهار خدامة؟", min_value=1, value=3, key="days")
 
     if st.button("🤖 Analyze - نطفي، نصلح، ولا نسكيلي؟", type="primary", key="ana1"):
-        if spend_dh < 150:
-            st.info(f"⏳ WAIT - صرفتي غير {spend_dh:.0f} DH حقيقية. خليها حتى 300-400 DH عاد حكم.")
-        elif hook >= 25 and ctr_link >= 1 and 0 < cpl_dh <= target_cpl:
-            st.success(f"🚀 SCALE - سكيلي +20%: {current_budget:.0f} -> {current_budget*1.2:.0f} -> {current_budget*1.44:.0f} DH")
-        elif hook < 20 and ctr_link < 0.8 and cpl_dh > 40 and days >= 3:
+        if spend_usd < 13:
+            st.info(f"⏳ WAIT - صرفتي غير {spend_usd:.2f} $. خليها حتى 25-35 $ عاد حكم.")
+        elif hook >= 25 and ctr_link >= 1 and 0 < cpl_usd <= target_cpl:
+            st.success(f"🚀 SCALE - سكيلي +20%: {current_budget:.0f} $ -> {current_budget*1.2:.0f} $ -> {current_budget*1.44:.0f} $")
+        elif hook < 20 and ctr_link < 0.8 and cpl_usd > 3.40 and days >= 3:
             st.error("🛑 KILL IT - Hook وCTR وCPL كاملين طايحين.")
         else:
             st.warning("🔧 FIX IT - صلح المشكل، ما تحبس ما تسكيلي.")
-        st.write(f"Hook: {hook:.1f}% | Hold: {hold:.1f}% | CTR: {ctr_link:.2f}% | CPL: {cpl_usd:.2f} $ = {cpl_dh:.2f} DH | CPM: {cpm:.2f} $ | CPC: {cpc_link:.2f} $")
+        st.write(f"Hook: {hook:.1f}% | Hold: {hold:.1f}% | CTR: {ctr_link:.2f}% | CPL: {cpl_usd:.2f} $ | Breakeven: {max_cpl_usd:.2f} $ | CPM: {cpm:.2f} $ | CPC: {cpc_link:.2f} $")
 
 # ================= TAB 2 =================
 with tab2:
@@ -470,16 +466,13 @@ with tab4:
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("CONF", f"{conf_rate:.1f}%")
     m2.metric("DELIV", f"{deliv_rate:.1f}%")
-    m3.metric("CPL حقيقي", f"{cpl_usd4 * taux4 * (1 + fees4/100):.2f} DH")
+    m3.metric("CPL", f"{cpl_usd4:.2f} $")
     m4.metric("الرجوع", f"{retours}")
-    st.write(f"الإشهار: {ads_usd:.2f} $ = {ads_dh:.0f} DH + Fees {frais_fees:.0f} DH | تشارجي Balance: **{ads_dh + frais_fees:.0f} DH**")
-    st.write(f"الكراء ديال {periode}: {location:.0f} DH | Specsellers: {frais_spec:.0f} DH | المنتجات: {delivered4 * cout4:.0f} DH")
+    st.write(f"الإشهار: {ads_usd:.2f} $ + Fees {fees4:.0f}%")
     m1, m2, m3 = st.columns(3)
     m1.metric("Chiffre d'Affaires", f"{ca:.0f} DH")
     m2.metric("Total Coûts", f"{cout_total:.0f} DH")
     m3.metric("Profit Net", f"{profit:.0f} DH")
-    if delivered4:
-        st.write(f"الربح في كل Delivered: **{profit/delivered4:.2f} DH** | المارج قبل الإعلان: **{marge:.0f} DH**")
     if profit > 0:
         st.success(f"🎉 رابح {profit:.0f} DH في {periode}")
     elif profit < 0:
