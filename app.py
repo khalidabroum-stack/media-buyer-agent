@@ -94,7 +94,7 @@ with tab0:
         else:
             st.success("✅ المارج مزيان، تقدر تسكيلي.")
         st.write(f"**Structure:** Campaign Sales/Leads، 3 Ad Sets، كل واحد فيديو، {target0}، {ville0}، Broad بلا اهتمامات ضيقة، Advantage+ Placements.")
-        st.write("**Target CPL:** 1.70 $ | **Breakeven:** 2.60 $ | فوق 2.60 $ لمدة يومين = طفي")
+        st.write("**Target CPL:** كيتحسب أوتوماتيك في Tab 1، هو 65% من Breakeven ديال المنتج")
         st.write("- صرفتي 5 $ و0 Lead = طفي Ad Set، المشكل في Hook")
         st.write("- صرفتي 10 $ وCTR أقل من 1% = المشكل في الفيديو/CTA")
         st.write("- جبتي Leads و0 تأكيد = المشكل في Call Center/Offer")
@@ -225,7 +225,7 @@ with tab1:
     m1.metric("Amount Spent", f"{spend_usd:.2f} $")
     m2.metric("Results / Leads", f"{leads:.0f}")
     m3.metric("CPL", f"{cpl_usd:.2f} $")
-    m3.caption("Target 1.70 $ | Breakeven 2.60 $")
+    m3.caption("Target وBreakeven لتحت في القرار")
     m4.metric("CPM", f"{cpm:.2f} $")
 
     m1, m2, m3, m4 = st.columns(4)
@@ -278,6 +278,7 @@ with tab1:
     marge_reelle = marge_m - retours_par_deliv * retour_m
     max_cpl_dh = marge_reelle * conf_r * deliv_r
     max_cpl_usd = max_cpl_dh / (taux * (1 + fees / 100)) if taux > 0 else 0
+    target_cpl = max_cpl_usd * 0.65
     pub_par_deliv_usd = cpl_usd / (conf_r * deliv_r) if conf_r > 0 and deliv_r > 0 else 0
     profit_par_deliv_usd = (marge_reelle / (taux * (1 + fees / 100))) - pub_par_deliv_usd if taux > 0 else 0
     profit_par_lead_usd = profit_par_deliv_usd * conf_r * deliv_r
@@ -286,19 +287,21 @@ with tab1:
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Breakeven CPL", f"{max_cpl_usd:.2f} $")
     m1.caption("فوق هادا راك خاسر")
-    m2.metric("الإعلان في بياسة موصلة", f"{pub_par_deliv_usd:.2f} $")
+    m2.metric("Target CPL أوتوماتيك", f"{target_cpl:.2f} $")
+    m2.caption(f"65% من Breakeven {max_cpl_usd:.2f} $")
     m3.metric("الربح في بياسة موصلة", f"{profit_par_deliv_usd:.2f} $")
     m4.metric("الربح في كل Lead", f"{profit_par_lead_usd:.2f} $")
+    st.write(f"الإعلان في بياسة موصلة: **{pub_par_deliv_usd:.2f} $**")
 
     if leads > 0 and cpl_usd > 0:
-        if cpl_usd < max_cpl_usd * 0.7:
-            st.success(f"🚀 SCALE - CPL {cpl_usd:.2f} $ وBreakeven {max_cpl_usd:.2f} $. الربح المتوقع: {profit_attendu_usd:.2f} $")
+        if cpl_usd <= target_cpl:
+            st.success(f"🚀 SCALE - CPL {cpl_usd:.2f} $ تحت Target {target_cpl:.2f} $ وBreakeven {max_cpl_usd:.2f} $. الربح المتوقع: {profit_attendu_usd:.2f} $")
         elif cpl_usd < max_cpl_usd:
-            st.warning(f"⚠️ رابح ولكن قريب للخطر - CPL {cpl_usd:.2f} $ وBreakeven {max_cpl_usd:.2f} $")
+            st.warning(f"⚠️ رابح ولكن قريب للخطر - CPL {cpl_usd:.2f} $ فوق Target {target_cpl:.2f} $ وتحت Breakeven {max_cpl_usd:.2f} $")
         else:
             st.error(f"🛑 خاسر - CPL {cpl_usd:.2f} $ فايت Breakeven {max_cpl_usd:.2f} $. ما تسكيليش")
     else:
-        st.info(f"باقي ما عندك Lead. إلا فات CPL ديالك {max_cpl_usd:.2f} $، راك خاسر.")
+        st.info(f"باقي ما عندك Lead. Target ديالك {target_cpl:.2f} $ وBreakeven {max_cpl_usd:.2f} $. إلا فات CPL Breakeven راك خاسر.")
 
     st.divider()
     st.subheader("🩺 التشخيص - فين كاين المشكل بالضبط؟")
@@ -337,13 +340,13 @@ with tab1:
         st.error("🛑 المشكل الرئيسي: CPL غالي على Breakeven")
         st.write(f"CPL عندك **{cpl_usd:.2f} $**، وBreakeven ديالك هو **{max_cpl_usd:.2f} $**. وخا تجيب Leads، راك خاسر.")
         st.write("**الحل:** يا تزيد الثمن ولا Bundle، يا تنقص ثمن الشراء، يا تحسن CONF وDELIV. ما تسكيليش دابا.")
-    elif leads > 0 and cpl_usd <= max_cpl_usd * 0.7:
+    elif leads > 0 and cpl_usd <= target_cpl:
         st.success("🚀 ما كاين حتى مشكل كبير - الحملة رابحة")
-        st.write(f"Hook **{hook:.1f}%** | CTR **{ctr_link:.2f}%** | CPL **{cpl_usd:.2f} $** وBreakeven **{max_cpl_usd:.2f} $**.")
+        st.write(f"Hook **{hook:.1f}%** | CTR **{ctr_link:.2f}%** | CPL **{cpl_usd:.2f} $** تحت Target **{target_cpl:.2f} $** وBreakeven **{max_cpl_usd:.2f} $**.")
         st.write("**الحل:** سكيلي +20% بشوية، وراقب CPL كل نهار.")
     else:
         st.warning("⚠️ الحملة قريبة، ولكن باقي ما رابحاش مزيان")
-        st.write(f"Hook **{hook:.1f}%** | Hold **{hold:.1f}%** | CTR **{ctr_link:.2f}%** | CPL **{cpl_usd:.2f} $** | Breakeven **{max_cpl_usd:.2f} $**")
+        st.write(f"Hook **{hook:.1f}%** | Hold **{hold:.1f}%** | CTR **{ctr_link:.2f}%** | CPL **{cpl_usd:.2f} $** | Target **{target_cpl:.2f} $** | Breakeven **{max_cpl_usd:.2f} $**")
         st.write("**الحل:** خليها خدامة نهار آخر، وصلح أضعف رقم باين عندك الفوق.")
 
     st.divider()
@@ -372,19 +375,20 @@ with tab1:
         st.write(f"CONF **{conf_m:.0f}%** وDELIV **{deliv_m:.0f}%** مزيانين، ولكن CPL عندك **{cpl_usd:.2f} $** وBreakeven هو **{max_cpl_usd:.2f} $**.")
         st.write("**الاحتمالات:** الفيديو ما كيجبدش، الجمهور عيا، المنتج غالي، ولا المنتج ماشي بحال التصويرة والفيديو.")
         st.write("**الحل الأول:** نقص CPL بتبديل Hook، ولا زيد الثمن ولا Bundle. ما تسكيليش حتى ينزل CPL تحت Breakeven.")
-    elif leads > 0 and cpl_usd <= max_cpl_usd * 0.7:
+    elif leads > 0 and cpl_usd <= target_cpl:
         st.success("🚀 COD مزيان - تقدر تسكيلي")
-        st.write(f"CONF **{conf_m:.0f}%** | DELIV **{deliv_m:.0f}%** | CPL **{cpl_usd:.2f} $** | Breakeven **{max_cpl_usd:.2f} $**")
+        st.write(f"CONF **{conf_m:.0f}%** | DELIV **{deliv_m:.0f}%** | CPL **{cpl_usd:.2f} $** | Target **{target_cpl:.2f} $** | Breakeven **{max_cpl_usd:.2f} $**")
         st.write("**الحل:** سكيلي +20% بشوية، وراقب CONF وDELIV كل نهار، إلا طاح واحد فيهم وقف السكيلينغ.")
     else:
         st.info("⚠️ COD قريب، ولكن باقي خاصو يتحسن")
-        st.write(f"CONF **{conf_m:.0f}%** | DELIV **{deliv_m:.0f}%** | CPL **{cpl_usd:.2f} $** | Breakeven **{max_cpl_usd:.2f} $**")
+        st.write(f"CONF **{conf_m:.0f}%** | DELIV **{deliv_m:.0f}%** | CPL **{cpl_usd:.2f} $** | Target **{target_cpl:.2f} $** | Breakeven **{max_cpl_usd:.2f} $**")
         st.write("**الحل:** خلي الحملة خدامة، وحسن أضعف واحد فيهم: إلا CONF هو الأضعف عيط بكري، إلا DELIV هو الأضعف أكد قبل ما تصيفط، إلا CPL هو الأضعف بدل Hook.")
 
     st.divider()
     c1, c2 = st.columns(2)
     with c1:
-        target_cpl = st.number_input("Target CPL ($)", min_value=0.0, value=1.70, step=0.10, key="tcpl")
+        st.metric("Target CPL أوتوماتيك", f"{target_cpl:.2f} $")
+        st.caption(f"65% من Breakeven {max_cpl_usd:.2f} $")
     with c2:
         current_budget = st.number_input("Budget دابا ($/نهار)", min_value=0.0, value=20.0, key="bud")
         days = st.number_input("شحال من نهار خدامة؟", min_value=1, value=3, key="days")
@@ -394,11 +398,11 @@ with tab1:
             st.info(f"⏳ WAIT - صرفتي غير {spend_usd:.2f} $. خليها حتى 25-35 $ عاد حكم.")
         elif hook >= 25 and ctr_link >= 1 and 0 < cpl_usd <= target_cpl:
             st.success(f"🚀 SCALE - سكيلي +20%: {current_budget:.0f} $ -> {current_budget*1.2:.0f} $ -> {current_budget*1.44:.0f} $")
-        elif hook < 20 and ctr_link < 0.8 and cpl_usd > 3.40 and days >= 3:
+        elif hook < 20 and ctr_link < 0.8 and cpl_usd > max_cpl_usd * 1.3 and days >= 3:
             st.error("🛑 KILL IT - Hook وCTR وCPL كاملين طايحين.")
         else:
             st.warning("🔧 FIX IT - صلح المشكل، ما تحبس ما تسكيلي.")
-        st.write(f"Hook: {hook:.1f}% | Hold: {hold:.1f}% | CTR: {ctr_link:.2f}% | CPL: {cpl_usd:.2f} $ | Breakeven: {max_cpl_usd:.2f} $ | CPM: {cpm:.2f} $ | CPC: {cpc_link:.2f} $")
+        st.write(f"Hook: {hook:.1f}% | Hold: {hold:.1f}% | CTR: {ctr_link:.2f}% | CPL: {cpl_usd:.2f} $ | Target: {target_cpl:.2f} $ | Breakeven: {max_cpl_usd:.2f} $ | CPM: {cpm:.2f} $ | CPC: {cpc_link:.2f} $")
 
 # ================= TAB 2 =================
 with tab2:
