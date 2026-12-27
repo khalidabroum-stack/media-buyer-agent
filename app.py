@@ -32,6 +32,7 @@ div[data-testid="stAlert"], div[data-testid="stAlert"] > div {background: #fffff
 div[data-testid="stAlert"] * {color: #1e3a8a !important; background: transparent !important;}
 div[data-testid="stMetric"] {background: linear-gradient(180deg, #f0fdf4, #dcfce7) !important; border: 1px solid #86efac; border-radius: 18px; padding: 16px; text-align: center;}
 div[data-testid="stMetric"] * {color: #14532d !important;}
+div[data-testid="stCaptionContainer"] p {color: #14532d !important; font-weight: 700; text-align: center;}
 div[data-testid="stCode"], div[data-testid="stCode"] pre {background: #0f172a !important; border-radius: 16px !important;}
 div[data-testid="stCode"] * {color: #e2e8f0 !important;}
 .stButton > button {width: 100%; border-radius: 15px; font-weight: 900; font-size: 16px; padding: 14px; border: none;}
@@ -224,20 +225,26 @@ with tab1:
     click_to_lead = leads / clicks_link * 100 if clicks_link > 0 else 0
 
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Amount Spent", f"{spend_usd:.2f} $", f"{spend_dh:.0f} DH مع Fees")
+    m1.metric("Amount Spent", f"{spend_usd:.2f} $")
+    m1.caption(f"{spend_dh:.0f} DH مع Fees")
     m2.metric("Results / Leads", f"{leads:.0f}")
-    m3.metric("CPL", f"{cpl_usd:.2f} $", f"{cpl_dh:.2f} DH حقيقي" if leads > 0 else "باقي ما كاين Lead")
+    m3.metric("CPL", f"{cpl_usd:.2f} $")
+    m3.caption(f"{cpl_dh:.2f} DH حقيقي" if leads > 0 else "باقي ما كاين Lead")
     m4.metric("CPM", f"{cpm:.2f} $")
+
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Hook Rate", f"{hook:.1f}%")
     m2.metric("Hold Rate", f"{hold:.1f}%")
     m3.metric("CTR Link", f"{ctr_link:.2f}%")
     m4.metric("CPC Link", f"{cpc_link:.2f} $")
+
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Frequency", f"{frequency:.2f}")
     m2.metric("Click → Lead", f"{click_to_lead:.1f}%")
     m3.metric("Bounce Rate", f"{bounce:.0f}%")
-    m4.metric("Engagements", f"{engagements:.0f}", f"Comments {comments:.0f} | Reactions {reactions:.0f} | Saves+Shares {saves_shares:.0f}")
+    m4.metric("Engagements", f"{engagements:.0f}")
+    m4.caption(f"Comments {comments:.0f} | Reactions {reactions:.0f} | Saves+Shares {saves_shares:.0f}")
+
     st.write(f"Video: 25% {v25:.1f}% | 50% {v50:.1f}% | 75% {v75:.1f}% | 95% {v95:.1f}% | 100% {v100:.1f}% | Page speed {page_speed}")
 
     if spend_usd > 0 and leads == 0:
@@ -281,7 +288,8 @@ with tab1:
     profit_attendu = profit_par_lead * leads
 
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("أقصى CPL تقدر تخلص", f"{max_cpl_usd:.2f} $", f"{max_cpl_dh:.2f} DH")
+    m1.metric("أقصى CPL تقدر تخلص", f"{max_cpl_usd:.2f} $")
+    m1.caption(f"{max_cpl_dh:.2f} DH")
     m2.metric("الإعلان في بياسة موصلة", f"{pub_par_deliv:.0f} DH")
     m3.metric("الربح في بياسة موصلة", f"{profit_par_deliv:.0f} DH")
     m4.metric("الربح في كل Lead", f"{profit_par_lead:.2f} DH")
@@ -432,7 +440,8 @@ with tab4:
         st.error(f"📉 خاسر {abs(profit):.0f} DH في {periode}")
     if leads4:
         be_usd = (delivered4 * marge - retours * retour4 + nb_up * (prix_up - cout_up) - location) / (leads4 * taux4 * (1 + fees4/100))
-        st.metric("Breakevent CPL", f"{be_usd:.2f} $", f"CPL ديالك: {cpl_usd4:.2f} $")
+        st.metric("Breakevent CPL", f"{be_usd:.2f} $")
+        st.caption(f"CPL ديالك: {cpl_usd4:.2f} $")
     if conf_rate < 60 and leads4:
         st.warning("⚠️ CONF طايح: عيط في أقل من 5 دقايق، من نمرة 06، وسول واش الفلوس واجدين.")
     if deliv_rate < 65 and confirmes4:
