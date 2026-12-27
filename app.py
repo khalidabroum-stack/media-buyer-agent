@@ -751,61 +751,208 @@ with tab5:
             except Exception as e:
                 st.error(f"ما قدرتش ندخل للستور: {e}")
 
-# ================= TAB 6 - STORE =================
+# ================= TAB 6 - STORE PRO =================
 with tab6:
-    st.subheader("🏪 مشاكل الستور - التراكر + شنو قالو الكليان")
-    st.write("من Google Sheet: Fichier ثم Télécharger ثم Microsoft Excel (.xlsx)، ماشي CSV.")
+    st.subheader("🏪 مشاكل الستور - traks + Orders + probleme")
+    st.write("من Google Sheet: Fichier ثم Télécharger ثم Microsoft Excel (.xlsx)، ماشي CSV. حط الملف كامل، وغادي يقرا الأوراق الثلاثة بوحدو.")
     store_file = st.file_uploader("حط ملف الشيت Excel هنا", type=["xlsx", "xls", "csv"], key="store_sheet")
+
     if store_file is not None:
         try:
             sheets = {"traks": pd.read_csv(store_file)} if store_file.name.endswith(".csv") else pd.read_excel(store_file, sheet_name=None)
         except Exception as e:
             st.error(f"ما قدرتش نقرا الملف: {e}")
             sheets = {}
-        trackers, problems_list = [], []
-        for sheet_name, sdf in sheets.items():
-            sdf.columns = [str(c).strip() for c in sdf.columns]
-            if "هبط %" in sdf.columns or "آخر بلاصة" in sdf.columns:
-                for _, row in sdf.iterrows():
-                    def val(name, default=""):
-                        return row[name] if name in sdf.columns and pd.notna(row[name]) else default
-                    try:
-                        scroll = float(str(val("هبط %", "0")).replace("%", "").strip() or 0)
-                    except Exception:
-                        scroll = 0
-                    if 0 < scroll <= 1:
-                        scroll *= 100
-                    trackers.append({
-                        "scroll": scroll,
-                        "last_section": str(val("آخر بلاصة", "بلا قسم")) or "بلا قسم",
-                        "form_started": str(val("بدا الفورم", "")).strip() in ["آه", "اه", "نعم", "True", "TRUE", "1"],
-                        "ordered": str(val("طلب", "")).strip() in ["آه", "اه", "نعم", "True", "TRUE", "1"],
-                    })
-            if "probleme" in sheet_name.lower() or "مشكل" in sheet_name:
-                for _, row in sdf.iterrows():
-                    cells = [str(v).strip() for v in row.values if pd.notna(v) and str(v).strip()]
-                    if cells:
-                        problems_list.append(" | ".join(cells))
-        if not trackers and not problems_list:
-            st.warning("ما لقيت لا traks لا probleme. تأكد حملتي الشيت كامل Excel.")
-            st.write("الأوراق اللي لقيت: " + " | ".join(sheets.keys()))
-        if trackers:
-            tdf = pd.DataFrame(trackers)
+
+        for name in sheets:
+            sheets[name].columns = [str(c).strip() for c in sheets[name].columns]
+
+        def find_sheet(keywords):
+            for name, sdf in sheets.items():
+                if any(k in name.lower() for k in keywords):
+                    return sdf
+            return None
+
+        def clean_num(v):
+            try:
+                if pd.isna(v):
+                    return 0.0
+                txt = str(v).replace("%", "").replace(",", "").replace(" ", "").replace("DH", "").replace("MAD", "")
+                return float(txt)
+            except Exception:
+                return 0.0
+
+        def is_yes(v):
+            return str(v).strip() in ["آه", "اه", "نعم", "True", "TRUE", "true", "1", "1.0"]
+
+        traks_df = find_sheet(["trak", "track"])
+        orders_df = find_sheet(["order", "commande"])
+        probleme_df = find_sheet(["probleme", "problem", "مشكل"])
+
+        if traks_df is None:
+            for sdf in sheets.values():
+                if "هبط %" in sdf.columns or "آخر بلاصة" in sdf.columns:
+                    traks_df = sdf
+        if orders_df is None:
+            for sdf in sheets.values():
+                if "sku" in [c.lower() for c in sdf.columns] or "date_order" in [c.lower() for c in sdf.columns]:
+                    orders_df = sdf
+
+        st.write("الأوراق اللي لقيت: " + " | ".join(sheets.keys()))
+
+        # ---------- TRAKS ----------
+        visitors = form_started = ordered = 0
+        if traks_df is not None and len(traks_df) > 0:
+            st.divider()
+            st.subheader("👀 traks - فين كيضيعو الزوار؟")
+            tdf = traks_df.dropna(how="all")
             visitors = len(tdf)
+            scrolls, times, sections, stopped = [], [], [], []
+            for _, row in tdf.iterrows():
+                s = clean_num(row.get("هبط %", 0))
+                if 0 < s <= 1:
+                    s *= 100
+                scrolls.append(s)
+                times.append(clean_num(row.get("بقى ثانية", 0)))
+                sec = str(row.get("آخر بلاصة", "")).strip()
+                if sec and sec != "nan":
+                    sections.append(sec)
+                stop = str(row.get("وقف عند", "")).strip()
+                if stop and stop != "nan":
+                    stopped.append(stop)
+                if is_yes(row.get("بدا الفورم", "")):
+                    form_started += 1
+                if is_yes(row.get("طلب", "")):
+                    ordered += 1
+
+            avg_scroll = sum(scrolls) / len(scrolls) if scrolls else 0
+            avg_time = sum(times) / len(times) if times else 0
+            form_rate = form_started / visitors * 100 if visitors else 0
+            order_rate = ordered / visitors * 100 if visitors else 0
+            form_to_order = ordered / form_started * 100 if form_started else 0
+
             m1, m2, m3, m4 = st.columns(4)
             m1.metric("الزوار", visitors)
-            m2.metric("متوسط السكرول", f"{tdf['scroll'].mean():.0f}%")
-            m3.metric("بداو الفورم", int(tdf["form_started"].sum()))
-            m4.metric("طلبو", int(tdf["ordered"].sum()))
-            st.subheader("🔍 فين وقفو الناس؟")
-            for name, total in tdf["last_section"].value_counts().items():
-                st.write(f"- **{name}**: {total} واحد ({total/visitors*100:.0f}%)")
-            top = tdf["last_section"].value_counts()
-            if visitors >= 10 and top.iloc[0] / visitors >= 0.4:
-                st.error(f"🔴 المشكل هنا: {top.index[0]} - {top.iloc[0]/visitors*100:.0f}% وقفو تما. بدل هاد القسم ولا قصرو.")
-            elif visitors < 10:
-                st.info("باقي الزوار قلال، صبر حتى 30 زائر عاد حكم.")
-        if problems_list:
-            st.subheader("💬 شنو قالو الكليان؟")
-            for p in problems_list[:30]:
-                st.write(f"- {p}")
+            m2.metric("متوسط السكرول", f"{avg_scroll:.0f}%")
+            m3.metric("متوسط الوقت", f"{avg_time:.0f}s")
+            m4.metric("طلبو", ordered)
+            m1, m2, m3 = st.columns(3)
+            m1.metric("بداو الفورم", f"{form_started} ({form_rate:.0f}%)")
+            m2.metric("نسبة الطلب من الزوار", f"{order_rate:.1f}%")
+            m3.metric("من الفورم للطلب", f"{form_to_order:.0f}%")
+
+            if visitors < 30:
+                st.info(f"⏳ باقي الزوار قلال ({visitors}). صبر حتى 30-50 زائر عاد حكم، الأرقام دابا تقدر تتبدل بسرعة.")
+
+            if sections:
+                st.write("**فين وقفو الناس؟**")
+                sec_counts = pd.Series(sections).value_counts()
+                for name, total in sec_counts.items():
+                    st.write(f"- **{name}**: {total} واحد ({total/visitors*100:.0f}%)")
+                if visitors >= 30 and sec_counts.iloc[0] / visitors >= 0.4:
+                    st.error(f"🔴 المشكل هنا: {sec_counts.index[0]} - {sec_counts.iloc[0]/visitors*100:.0f}% وقفو تما. بدل هاد القسم ولا قصرو، ولا قدم الثمن وCTA قبل منو.")
+
+            if stopped:
+                st.write("**وقفو عند شنو خانة في الفورم؟**")
+                for name, total in pd.Series(stopped).value_counts().items():
+                    st.write(f"- **{name}**: {total} واحد")
+                st.write("إلا أغلبهم وقفو عند التليفون، الفورم كيخوفهم. خلي غير الاسم والتليفون والمدينة.")
+
+            if visitors >= 30 and form_rate < 10:
+                st.warning("⚠️ قلال اللي كيبداو الفورم. المشكل قبل الفورم: أول الصفحة، الثمن، ولا الوعد ديال الفيديو ما كاينش في الصفحة.")
+            if form_started >= 10 and form_to_order < 40:
+                st.warning("⚠️ الناس كيبداو الفورم وما كيكملوش. قصرو: الاسم + التليفون + المدينة صافي، وخلي زر الطلب باين.")
+
+        # ---------- ORDERS ----------
+        if orders_df is not None and len(orders_df) > 0:
+            st.divider()
+            st.subheader("📦 Orders - شحال كتبيع؟")
+            odf = orders_df.dropna(how="all")
+            lower_cols = {c.lower(): c for c in odf.columns}
+            col_price = lower_cols.get("price")
+            col_sku = lower_cols.get("sku")
+            col_phone = lower_cols.get("phone")
+            col_address = lower_cols.get("address")
+            col_status = lower_cols.get("status")
+            nb_orders = len(odf)
+            prices = [clean_num(v) for v in odf[col_price]] if col_price else []
+            revenue = sum(prices)
+            aov = revenue / nb_orders if nb_orders else 0
+
+            m1, m2, m3 = st.columns(3)
+            m1.metric("الطلبات", nb_orders)
+            m2.metric("المداخيل", f"{revenue:.0f} DH")
+            m3.metric("AOV متوسط الطلب", f"{aov:.0f} DH")
+
+            if col_sku:
+                st.write("**شنو كيتباع أكثر؟**")
+                for name, total in odf[col_sku].dropna().astype(str).value_counts().items():
+                    st.write(f"- **{name}**: {total} طلب ({total/nb_orders*100:.0f}%)")
+
+            if col_phone:
+                phones = odf[col_phone].dropna().astype(str).str.strip()
+                dup = int(phones.duplicated().sum())
+                if dup > 0:
+                    st.warning(f"⚠️ كاينين {dup} طلب مكرر بنفس النمرة. تأكد قبل ما تصيفط، باش ما تخلصش التوصيل جوج مرات.")
+            if col_address:
+                missing = int(odf[col_address].isna().sum() + (odf[col_address].astype(str).str.strip() == "").sum())
+                if missing > 0:
+                    st.warning(f"⚠️ {missing} طلب ناقصو العنوان. أكد المدينة والعنوان في مكالمة التأكيد قبل ما تصيفط.")
+
+            if col_status:
+                st.write("**Status ديال الطلبات**")
+                status_counts = odf[col_status].dropna().astype(str).str.strip().str.lower().value_counts()
+                for name, total in status_counts.items():
+                    st.write(f"- **{name}**: {total} ({total/nb_orders*100:.0f}%)")
+                confirmed = sum(v for k, v in status_counts.items() if k in ["confirmed", "delivered", "returned"])
+                delivered = status_counts.get("delivered", 0)
+                if nb_orders:
+                    st.write(f"CONF من الشيت: **{confirmed/nb_orders*100:.0f}%**")
+                if confirmed:
+                    st.write(f"DELIV من الشيت: **{delivered/confirmed*100:.0f}%**")
+            else:
+                st.info("ℹ️ ما كاينش عمود status في Orders. زيد عمود سميه status وكتب فيه new / confirmed / delivered / returned / cancelled، وغادي نحسب ليك CONF وDELIV من الشيت نيشان.")
+
+        # ---------- PROBLEME ----------
+        if probleme_df is not None and len(probleme_df) > 0:
+            st.divider()
+            st.subheader("💬 probleme - شنو قالو الكليان؟")
+            pdf = probleme_df.dropna(how="all")
+            problem_cols = [c for c in pdf.columns if "date" not in c.lower() and "تاريخ" not in c]
+            counts = {}
+            examples = {}
+            for c in problem_cols:
+                vals = [str(v).strip() for v in pdf[c] if pd.notna(v) and str(v).strip() and str(v).strip() != "nan"]
+                if vals:
+                    counts[c] = len(vals)
+                    examples[c] = vals[:3]
+            total_problems = sum(counts.values())
+
+            if total_problems == 0:
+                st.info("باقي ما كاينة حتى حالة في probleme.")
+            else:
+                for name, total in sorted(counts.items(), key=lambda x: -x[1]):
+                    st.write(f"- **{name}**: {total} مرة ({total/total_problems*100:.0f}%)")
+                    for ex in examples[name]:
+                        st.write(f"  - {ex}")
+
+                if total_problems < 20:
+                    st.info(f"⏳ باقي الحالات قلال ({total_problems}). صبر حتى 20-30 حالة عاد حكم على المشكل الأول.")
+                else:
+                    top_problem = max(counts, key=counts.get)
+                    st.subheader(f"🔧 صلح هادا أولا: {top_problem}")
+                    if "غالي" in top_problem:
+                        st.write("بين القيمة قبل الثمن، دير Bundle 2 ولا 3، وقول الثمن فيه التوصيل والدفع عند التوصيل. ما تنقصش الثمن نيشان.")
+                    elif "نفكر" in top_problem:
+                        st.write("ناقص الاستعجال. زيد العرض كيسالي اليوم، Stock قليل، وحجز ليه واحد وعاود عيط من بعد ساعتين.")
+                    elif "فهمتش" in top_problem or "شرح" in top_problem:
+                        st.write("الشرح ناقص في الفيديو والصفحة. وري المنتج كيخدم، قبل / بعد، وكيفاش كيستعمل في 3 خطوات.")
+                    elif "خايف" in top_problem or "يوصلنيش" in top_problem:
+                        st.write("الثقة ناقصة. كبر الدفع عند التوصيل في أول الصفحة، زيد Reviews وتصاور كليان، وقول ما تخلص حتى يوصلك.")
+                    elif "الموقع" in top_problem or "مشكل آخر" in top_problem:
+                        st.write("المشكل في الستور: الفورم، الزر، ولا السرعة. جرب تطلب بنفسك من التليفون وشوف فين كتوقف.")
+                    else:
+                        st.write("هادا هو المشكل اللي كيتعاود أكثر، صلحو في الفيديو والصفحة وسكريبت التأكيد.")
+
+        if traks_df is None and orders_df is None and probleme_df is None:
+            st.warning("ما لقيت لا traks لا Orders لا probleme. تأكد حملتي الشيت كامل Excel، ماشي غير ورقة وحدة.")
