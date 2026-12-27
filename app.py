@@ -262,9 +262,9 @@ with tab1:
     st.subheader("💰 القرار بالدولار - واش رابح ولا خاسر؟")
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        conf_m = st.number_input("CONF ديالك (%)", min_value=1.0, max_value=100.0, value=55.0, key="conf_m")
+        conf_m = st.number_input("CONF ديالك (%)", min_value=1.0, max_value=100.0, value=50.0, key="conf_m")
     with c2:
-        deliv_m = st.number_input("DELIV ديالك (%)", min_value=1.0, max_value=100.0, value=50.0, key="deliv_m")
+        deliv_m = st.number_input("DELIV ديالك (%)", min_value=1.0, max_value=100.0, value=40.0, key="deliv_m")
     with c3:
         prix_m = st.number_input("ثمن البيع (DH)", min_value=0.0, value=269.0, key="prix_m")
         cout_m = st.number_input("ثمن الشراء (DH)", min_value=0.0, value=49.0, key="cout_m")
@@ -345,6 +345,41 @@ with tab1:
         st.warning("⚠️ الحملة قريبة، ولكن باقي ما رابحاش مزيان")
         st.write(f"Hook **{hook:.1f}%** | Hold **{hold:.1f}%** | CTR **{ctr_link:.2f}%** | CPL **{cpl_usd:.2f} $** | Breakeven **{max_cpl_usd:.2f} $**")
         st.write("**الحل:** خليها خدامة نهار آخر، وصلح أضعف رقم باين عندك الفوق.")
+
+    st.divider()
+    st.subheader("📦 تشخيص COD - واش المشكل في Confirmation ولا التوصيل ولا الإعلان؟")
+
+    if conf_m < 50 and deliv_m < 45:
+        st.error("🔴 المشكل في Confirmation والتوصيل بجوج")
+        st.write(f"CONF عندك **{conf_m:.0f}%** وDELIV عندك **{deliv_m:.0f}%**. من 100 Lead غير **{conf_r * deliv_r * 100:.0f}** كيوصلو ويخلصو.")
+        st.write("**الاحتمالات:** التأكيد كيتعطل والليد كيبرد، كتعيط من نمرة مجهولة، الكليان كيقول غالي، التوصيل كيتعطل، الكليان ما كيشدش الكولي.")
+        st.write("**الحل الأول:** عيط في أقل من 5 دقايق من نمرة 06، أكد الثمن والمدينة والفلوس واجدين قبل ما تصيفط.")
+        st.write("**ما تديرش:** ما تسكيليش دابا، غادي تزيد غير الخسارة.")
+    elif conf_m < 50:
+        st.error("🔴 المشكل غالبا في Confirmation")
+        st.write(f"CONF عندك **{conf_m:.0f}%**، خاصو يكون فوق **55%**. DELIV عندك **{deliv_m:.0f}%**، يعني اللي كيتأكدو كيوصلو مزيان، المشكل قبل التوصيل.")
+        st.write("**الاحتمالات:** التأكيد كيتعطل والليد كيبرد، كتعيط من نمرة مجهولة، ما كاينش سكريبت، الكليان كيقول غالي، ولا Leads ماشي حقيقيين.")
+        st.write("**الحل الأول:** عيط في أقل من 5 دقايق، عاود 3 مرات في أوقات مختلفة، وأكد الثمن من الأول بلا ما تخبيه.")
+        st.write("**ما تقيسش:** شركة التوصيل دابا، المشكل قبل ما تصيفط.")
+    elif deliv_m < 45:
+        st.warning("🟠 المشكل غالبا في التوصيل")
+        st.write(f"CONF عندك **{conf_m:.0f}%** مزيان، ولكن DELIV غير **{deliv_m:.0f}%**، خاصو يكون فوق **50%**. الناس كيأكدو وما كيستلموش.")
+        st.write("**الاحتمالات:** الكليان ما كيشدش الكولي، التوصيل كيتعطل 4-5 أيام، الكولي كيتكسر، الكليان كيطلب يشوف قبل ما يخلص، ولا المنتج ماشي بحال الفيديو.")
+        st.write("**الحل الأول:** أكد المدينة والعنوان والفلوس واجدين، وقول للكليان التوصيل غادي يعيط ليك اليوم، شد التليفون.")
+        st.write("**ما تقيسش:** الإعلان دابا، راه كيجيب Leads كيتأكدو.")
+    elif leads > 0 and cpl_usd > max_cpl_usd:
+        st.error("🛑 Confirmation والتوصيل مزيانين، المشكل في الإعلان ولا المنتج")
+        st.write(f"CONF **{conf_m:.0f}%** وDELIV **{deliv_m:.0f}%** مزيانين، ولكن CPL عندك **{cpl_usd:.2f} $** وBreakeven هو **{max_cpl_usd:.2f} $**.")
+        st.write("**الاحتمالات:** الفيديو ما كيجبدش، الجمهور عيا، المنتج غالي، ولا المنتج ماشي بحال التصويرة والفيديو.")
+        st.write("**الحل الأول:** نقص CPL بتبديل Hook، ولا زيد الثمن ولا Bundle. ما تسكيليش حتى ينزل CPL تحت Breakeven.")
+    elif leads > 0 and cpl_usd <= max_cpl_usd * 0.7:
+        st.success("🚀 COD مزيان - تقدر تسكيلي")
+        st.write(f"CONF **{conf_m:.0f}%** | DELIV **{deliv_m:.0f}%** | CPL **{cpl_usd:.2f} $** | Breakeven **{max_cpl_usd:.2f} $**")
+        st.write("**الحل:** سكيلي +20% بشوية، وراقب CONF وDELIV كل نهار، إلا طاح واحد فيهم وقف السكيلينغ.")
+    else:
+        st.info("⚠️ COD قريب، ولكن باقي خاصو يتحسن")
+        st.write(f"CONF **{conf_m:.0f}%** | DELIV **{deliv_m:.0f}%** | CPL **{cpl_usd:.2f} $** | Breakeven **{max_cpl_usd:.2f} $**")
+        st.write("**الحل:** خلي الحملة خدامة، وحسن أضعف واحد فيهم: إلا CONF هو الأضعف عيط بكري، إلا DELIV هو الأضعف أكد قبل ما تصيفط، إلا CPL هو الأضعف بدل Hook.")
 
     st.divider()
     c1, c2 = st.columns(2)
