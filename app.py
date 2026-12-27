@@ -45,23 +45,261 @@ div[data-testid="stFileUploader"] button * {color: #ffffff !important;}
 div[data-testid="stNumberInput"] button {background: #e2e8f0 !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important;}
 div[data-baseweb="popover"], div[data-baseweb="menu"], ul[data-baseweb="menu"] {background: #ffffff !important;}
 div[data-baseweb="popover"] *, div[data-baseweb="menu"] * {color: #0f172a !important;}
+div[data-testid="stExpander"] {direction: rtl; background: white !important; border: 1px solid #e2e8f0; border-radius: 18px; margin-bottom: 14px;}
+div[data-testid="stExpander"] * {color: #0f172a !important;}
 @media (max-width: 700px) {.hero h1 {font-size: 32px;} div[data-testid="stTabs"] {padding: 14px;}}
 </style>
 <div class="hero">
 <h1>🤖 Media Buyer <span style="color:#22c55e;">Agent</span></h1>
-<p>1 الحملة، 2 الفيديو، 3 Hooks وواتساب، 4 COD والربح، 5 الستور، 6 مشاكل الستور.<br>دخل الأرقام ديالك، وخود القرار: نطفي، نصلح، ولا نسكيلي.</p>
+<p>قبل الإطلاق: 1 الفيديو + 2 الستور<br>كل نهار: 3 الحملة | آخر النهار: 4 COD والربح<br>مرة في السيمانة: 5 مشاكل الستور | ملي تحتاج كرياتيف: 6 Hooks وواتساب</p>
 </div>
 """, unsafe_allow_html=True)
 
+with st.expander("🧭 كيفاش تستعمل التطبيق بالترتيب؟"):
+    st.write("**قبل ما تطلق:** 1 الفيديو، من بعد 2 الستور. إلا بجوج مزيانين عاد أطلق.")
+    st.write("**كل نهار:** من بعد ما تصرف 25-35 $، دخل لـ 3 الحملة وحط ملف Meta وخود القرار.")
+    st.write("**آخر النهار:** 4 COD + الربح، دخل Leads وConfirmés وDelivered وشوف الربح الحقيقي.")
+    st.write("**مرة في السيمانة:** 5 مشاكل الستور، حط الشيت Excel وشوف فين كيضيعو الزوار.")
+    st.write("**ملي تحتاج كرياتيف جديد:** 6 Hooks + واتساب.")
+
 tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
-    "📊 1. الحملة", "🎬 2. الفيديو", "✨ 3. Hooks + واتساب",
-    "🩺 4. COD + الربح", "🌐 5. الستور", "🏪 6. مشاكل الستور"
+    "🎬 1. الفيديو", "🌐 2. الستور", "📊 3. الحملة",
+    "🩺 4. COD + الربح", "🏪 5. مشاكل الستور", "✨ 6. Hooks + واتساب"
 ])
 
-# ================= TAB 1 - METRICS =================
+# ================= TAB 1 - VIDEO =================
 with tab1:
-    st.subheader("📊 1. الحملة - واش رابح ولا خاسر؟")
-    st.info("شنو تدير هنا: حط ملف Export من Meta Ads، ودخل Confirmation وDelivered ديالك لتحت. غادي يقول ليك CPL وBreakeven وTarget، وواش تسكيلي ولا تصلح ولا تحبس.")
+    st.subheader("🎬 1. الفيديو - قبل ما تطلق")
+    st.info("شنو تدير هنا: عمر الأجوبة على الفيديو ديالك قبل ما تصرف. غادي يعطيك نقطة من 10، شنو تصلح، سكريبت كامل بالدارجة، 3 Hooks، وAd Copy واجد. من بعد دوز لـ 2 الستور.")
+    c1, c2 = st.columns(2)
+    with c1:
+        product = st.text_input("شنو المنتج؟", placeholder="مثال: مكمل ألم المفاصل", key="t2_prod")
+        problem_product = st.text_input("شنو المشكل اللي كيحل؟", placeholder="مثال: ألم الركبة ملي تنوض الصباح", key="t2_prob")
+        benefice = st.text_input("شنو النتيجة اللي كتبان؟", placeholder="مثال: كنتمشى ونطلع الدروج بلا ألم", key="t2_benef")
+        audience = st.selectbox("شكون الجمهور؟", ["نساء 35-65", "رجال 35-65", "نساء 18-35", "رجال 18-35", "الأمهات", "رجال + نساء 35-65"], key="t2_aud")
+        prix_video = st.number_input("ثمن البيع (DH)", min_value=0.0, value=269.0, key="t2_prix")
+    with c2:
+        video_length = st.number_input("طول الفيديو (ثواني)", min_value=5, value=30, key="t2_len")
+        has_price = st.selectbox("واش الثمن كاين فالفيديو؟", ["لا", "إيه فاللخر", "إيه قبل 15 ثانية"], key="t2_price")
+        has_offer = st.selectbox("واش كاين عرض؟", ["لا", "توصيل فابور", "تخفيض", "1+1", "توصيل فابور + الدفع عند التوصيل"], key="t2_offer")
+        has_demo = st.selectbox("واش المنتج كيبان كيخدم؟", ["لا، غير هضرة", "إيه، كنوريه في يدي", "إيه، كنوري قبل / بعد"], key="t2_demo")
+        has_face = st.selectbox("شكون كيهضر؟", ["حتى واحد، غير تصاور", "صوت بلا وجه", "وجه حقيقي UGC بالدارجة"], key="t2_face")
+        has_subtitles = st.selectbox("واش كاينين Subtitles؟", ["لا", "إيه"], key="t2_sub")
+        has_proof = st.selectbox("واش كاين دليل / Reviews؟", ["لا", "إيه، كنقول أكثر من 500 واحد جربوه", "إيه، كنوري Reviews / تصاور كليان"], key="t2_proof")
+        has_cta = st.selectbox("واش كاين CTA واضح في اللخر؟", ["لا", "كنقول كليكي دابا", "كنقول كليكي دابا + العرض كيسالي اليوم"], key="t2_cta")
+
+    hook_text = st.text_area("شنو قلتي فأول 3 ثواني بالضبط؟", placeholder="مثال: واش ركبتك كتضرك ملي تنوض الصباح؟", key="t2_hook")
+    ad_copy = st.text_area("Ad Copy كامل", key="t2_copy")
+    video_file = st.file_uploader("Upload الفيديو (اختياري، غير باش تشوفو هنا)", type=["mp4", "mov"], key="vid")
+    if video_file:
+        st.video(video_file)
+
+    if st.button("🤖 حلل الفيديو وعطيني السكريبت", type="primary", key="ana2"):
+        prod = product or "المنتج"
+        prob = problem_product or "المشكل ديالك"
+        ben = benefice or "النتيجة كتبان"
+        score = 0
+        good, bad = [], []
+
+        hook_low = hook_text.strip()
+        if len(hook_low) < 10 or "سلام" in hook_low or "اليوم جبت" in hook_low or "مرحبا" in hook_low:
+            bad.append("🔴 Hook ميت: بديتي بالسلام ولا بالمقدمة. أول 3 ثواني خاصهم يكونو المشكل نيشان، بلا سلام.")
+        else:
+            score += 2
+            good.append("✅ Hook: بديتي بالمشكل نيشان، ما ضيعتيش أول 3 ثواني.")
+
+        if 20 <= video_length <= 35:
+            score += 1
+            good.append(f"✅ الطول: {video_length} ثانية مزيان، قصير وكيوصل الرسالة.")
+        elif video_length > 35:
+            bad.append(f"⚠️ الطول: {video_length} ثانية طويل. قصرو لـ 25-30 ثانية، حيد الهضرة الزايدة في الوسط.")
+        else:
+            bad.append(f"⚠️ الطول: {video_length} ثانية قصير بزاف، ما غاديش تقدر توري المنتج والنتيجة والعرض.")
+
+        if has_demo.startswith("إيه"):
+            score += 1.5
+            good.append("✅ Demo: المنتج كيبان كيخدم، هادا هو اللي كيبيع في COD.")
+        else:
+            bad.append("🔴 Demo ما كاينش: غير هضرة ما كتبيعش. وري المنتج في يدك، ولا قبل / بعد.")
+
+        if has_face == "وجه حقيقي UGC بالدارجة":
+            score += 1
+            good.append("✅ UGC: وجه حقيقي بالدارجة، هادا هو اللي خدام في المغرب.")
+        elif has_face == "صوت بلا وجه":
+            score += 0.5
+            bad.append("⚠️ صوت بلا وجه: خدام، ولكن وجه حقيقي كيجيب ثقة أكثر.")
+        else:
+            bad.append("🔴 غير تصاور: الناس ما كيثيقوش. صور وجه حقيقي كيهضر بالدارجة، وخا غير بالتليفون.")
+
+        if has_price == "إيه قبل 15 ثانية":
+            score += 1
+            good.append("✅ الثمن: باين بكري، الكليان كيعرف الثمن قبل ما يكليكي، وهادا كيعاون CONF.")
+        elif has_price == "إيه فاللخر":
+            score += 0.5
+            bad.append("⚠️ الثمن في اللخر: قدمو قبل 15 ثانية، باش ما يجيوكش Leads كيقولو غالي في التأكيد.")
+        else:
+            bad.append("🔴 الثمن ما كاينش في الفيديو: غادي يجيوك Leads، ومن بعد يقولو غالي ويطيح CONF.")
+
+        if has_offer != "لا":
+            score += 1
+            good.append(f"✅ العرض: {has_offer}، كيعطي سبب يكليكي دابا.")
+        else:
+            bad.append("⚠️ ما كاينش عرض: زيد توصيل فابور اليوم فقط + الدفع عند التوصيل.")
+
+        if has_proof.startswith("إيه"):
+            score += 1
+            good.append("✅ الدليل: كاين Reviews ولا عدد الكليان، كيزيد الثقة.")
+        else:
+            bad.append("⚠️ ما كاينش دليل: قول أكثر من 500 واحد في المغرب جربوه، ولا وري Reviews.")
+
+        if has_cta.startswith("كنقول كليكي دابا +"):
+            score += 1
+            good.append("✅ CTA: واضح وفيه الاستعجال، العرض كيسالي اليوم.")
+        elif has_cta.startswith("كنقول كليكي"):
+            score += 0.5
+            bad.append("⚠️ CTA كاين ولكن بلا استعجال: زيد العرض كيسالي اليوم، ولا Stock قليل.")
+        else:
+            bad.append("🔴 CTA ما كاينش: الناس كيتفرجو وما كيعرفوش شنو يديرو. قول في اللخر كليكي على الزر دابا.")
+
+        if has_subtitles == "إيه":
+            score += 0.5
+            good.append("✅ Subtitles: كاينين، مزيان حيت 80% كيتفرجو بلا صوت.")
+        else:
+            bad.append("⚠️ Subtitles ما كاينينش: 80% كيتفرجو بلا صوت، غادي يضيع عليك بزاف.")
+
+        if len(ad_copy) >= 80 and ("فابور" in ad_copy or "عند التوصيل" in ad_copy):
+            score += 0.5
+            good.append("✅ Ad Copy: فيه العرض والدفع عند التوصيل.")
+        elif len(ad_copy) < 50:
+            bad.append("⚠️ Ad Copy قصير بزاف: خاصو يكون فيه المشكل + العرض + الدفع عند التوصيل + CTA + الثمن.")
+        else:
+            bad.append("⚠️ Ad Copy ناقصو العرض: زيد التوصيل فابور + الدفع عند التوصيل + العرض كيسالي اليوم.")
+
+        score = min(round(score * 10 / 11, 1), 10)
+
+        st.divider()
+        m1, m2 = st.columns(2)
+        m1.metric("نقطة الفيديو", f"{score}/10")
+        if score >= 8:
+            m2.metric("القرار", "🚀 أطلق")
+            st.success("🚀 الفيديو واجد. دوز دابا لـ 2 الستور، وإلا كان حتى هو مزيان أطلق.")
+        elif score >= 5:
+            m2.metric("القرار", "🔧 صلح عاد أطلق")
+            st.warning("🔧 الفيديو قريب، ولكن صلح الحوايج الحمرين لتحت عاد أطلق، باش ما تضيعش Budget التيست.")
+        else:
+            m2.metric("القرار", "🛑 ما تطلقش")
+            st.error("🛑 ما تطلقش هاد الفيديو دابا. صلح Hook وDemo والثمن وCTA أولا، عاد صور من جديد بالسكريبت لتحت.")
+
+        st.subheader("✅ شنو مزيان")
+        for g in good:
+            st.write(g)
+        if not good:
+            st.write("باقي ما كاين حتى حاجة مزيانة باينة. بدا بالسكريبت لتحت.")
+
+        st.subheader("🔧 شنو خاصك تصلح بالترتيب")
+        for i, b in enumerate(bad, 1):
+            st.write(f"{i}. {b}")
+        if not bad:
+            st.write("ما كاين حتى مشكل كبير. أطلق وراقب الأرقام.")
+
+        st.divider()
+        st.subheader("🎬 3 Hooks واجدين للتصوير")
+        st.write(f"**Hook 1 - الألم:** واش {prob}؟ شوف هادي قبل ما تزيد تصبر...")
+        st.write(f"**Hook 2 - النتيجة:** {ben}، بلا ما تدير حتى حاجة صعيبة. شوف كيفاش...")
+        st.write(f"**Hook 3 - الغلط:** كتدير هاد الغلط وهو اللي زايد عليك {prob}، وأغلب الناس ما عارفينوش...")
+        st.write("صور نفس الفيديو بـ 3 Hooks، وحط كل واحد في Ad Set بوحدو. اللي جاب Hook Rate فوق 25% هو الرابح.")
+
+        st.subheader("📝 سكريبت كامل بالدارجة - صور بيه نيشان")
+        st.code(f"""[0-3 ثواني - Hook، وجهك قريب للكاميرا]
+واش {prob}؟ شوف هادي...
+
+[3-8 ثواني - المشكل]
+جربتي بزاف ديال الحوايج ووالو؟ حيت المشكل ماشي فيك، المشكل هو أنك ما لقيتيش الحل الصحيح.
+
+[8-18 ثانية - المنتج كيبان كيخدم]
+هادا {prod}. شوف كيفاش كيخدم... [وري المنتج في يدك، ولا قبل / بعد]
+{ben}.
+
+[18-23 ثانية - الدليل]
+أكثر من 500 واحد في المغرب جربوه، وشوف شنو قالو... [وري Reviews ولا تصاور كليان]
+
+[23-30 ثانية - العرض + CTA]
+اليوم فقط: {prix_video:.0f} درهم، التوصيل فابور، والدفع عند التوصيل، ما تخلص حتى يوصلك.
+كليكي على الزر لتحت دابا، العرض كيسالي اليوم وStock قليل.""", language="text")
+
+        st.subheader("✍️ Ad Copy واجد - كوبيه نيشان")
+        st.code(f"""كتعاني من {prob}؟ 😩
+
+{prod} كيعاونك: {ben}.
+أكثر من 500 واحد في المغرب جربوه.
+
+✅ التوصيل فابور اليوم فقط
+✅ الدفع عند التوصيل - ما تخلص حتى يوصلك
+✅ {prix_video:.0f} درهم فقط
+
+👉 كليكي على الزر دابا، العرض كيسالي اليوم!""", language="text")
+
+        st.subheader("✅ Checklist قبل ما تطلق")
+        st.write("- أول 3 ثواني: المشكل نيشان، بلا سلام بلا مقدمة")
+        st.write("- المنتج كيبان كيخدم قبل 10 ثواني")
+        st.write(f"- الثمن {prix_video:.0f} درهم باين في الفيديو وفي Ad Copy وفي الستور، نفس الثمن في كل بلاصة")
+        st.write("- التوصيل فابور + الدفع عند التوصيل باينين")
+        st.write("- CTA في اللخر: كليكي دابا + العرض كيسالي اليوم")
+        st.write("- Subtitles كاينين")
+        st.write("- نفس الوعد ديال الفيديو كاين في أول الصفحة ديال الستور")
+        st.write("- من بعد: دوز لـ 2 الستور، وإلا كان مزيان أطلق، ومن بعد ما تصرف 25-35 $ دخل لـ 3 الحملة")
+
+# ================= TAB 2 - STORE PAGE =================
+with tab2:
+    st.subheader("🌐 2. الستور - قبل ما تطلق")
+    st.info("شنو تدير هنا: حط اللين ديال صفحة المنتج، وغادي يشوف السرعة والثمن وCTA والدفع عند التوصيل وReviews وBundle، ويعطيك نقطة من 10. إلا كان مزيان أطلق، ومن بعد دوز لـ 3 الحملة.")
+    url_site = st.text_input("حط اللين ديال الستور", placeholder="https://example.store", key="lp_url")
+    lp_imgs = st.file_uploader("ولا حط تصاور Landing Page", type=["png", "jpg", "jpeg", "webp"], accept_multiple_files=True, key="lp_imgs")
+    if lp_imgs:
+        cols = st.columns(3)
+        for i, f in enumerate(lp_imgs):
+            with cols[i % 3]:
+                st.image(f, caption=f"تصويرة {i+1}", use_container_width=True)
+        st.write("الترتيب الصحيح: 1 المنتج+الثمن+CTA، 2 المنتج كيخدم/قبل بعد، 3 العلبة، 4 فيديو، 5 Reviews، 6 Bundle+زر الشراء.")
+    if st.button("🤖 شوف الستور من اللين", type="primary", key="btn_lp"):
+        if not url_site.startswith("http"):
+            st.error("حط اللين كامل كيبدا بـ https://")
+        else:
+            try:
+                t0 = time.time()
+                req = urllib.request.Request(url_site, headers={"User-Agent": "Mozilla/5.0"})
+                html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", errors="ignore")
+                load = time.time() - t0
+                low = html.lower()
+                nb_img = len(re.findall(r"<img", low))
+                nb_inputs = len(re.findall(r"<input", low))
+                checks = {
+                    "الثمن": any(x in low for x in ["dh", "درهم", "mad"]),
+                    "CTA": any(x in low for x in ["اطلب", "add to cart", "buy now", "commander", "order"]),
+                    "الدفع عند التوصيل": any(x in low for x in ["الدفع عند التوصيل", "cash on delivery", "عند الاستلام", "حتى توصلك"]),
+                    "التوصيل فابور": any(x in low for x in ["فابور", "free shipping", "gratuit", "مجاني", "بالمجان"]),
+                    "Reviews": any(x in low for x in ["review", "avis", "تقييم", "آراء", "الزبناء"]),
+                    "Bundle": any(x in low for x in ["1+1", "2+1", "bundle", "pack"]),
+                    "فيديو/GIF": any(x in low for x in ["<video", "youtube", ".mp4", ".gif"]),
+                }
+                score = sum(checks.values()) + (1 if nb_img >= 3 else 0) + (1 if load <= 2 else 0) + (1 if 1 <= nb_inputs <= 3 else 0)
+                st.write(f"السرعة: **{load:.1f}s** | التصاور: **{nb_img}** | خانات الفورم: **{nb_inputs}**")
+                for name, ok in checks.items():
+                    st.write(f"{'✅' if ok else '🚨'} {name}: {'كاين' if ok else 'ما لقيتوش واضح'}")
+                st.subheader(f"التقييم: {score}/10")
+                if score >= 8:
+                    st.success("✅ الستور واجد. أطلق الحملة، ومن بعد ما تصرف 25-35 $ دخل لـ 3 الحملة.")
+                elif score >= 5:
+                    st.warning("⚠️ الستور متوسط، صلح الناقص عاد أطلق.")
+                else:
+                    st.error("🛑 ما تطلقش إعلانات دابا، صلح الستور أولا.")
+            except Exception as e:
+                st.error(f"ما قدرتش ندخل للستور: {e}")
+
+# ================= TAB 3 - CAMPAIGN =================
+with tab3:
+    st.subheader("📊 3. الحملة - كل نهار")
+    st.info("شنو تدير هنا: من بعد ما تصرف 25-35 $، حط ملف Export من Meta Ads، ودخل Confirmation وDelivered ديالك لتحت. غادي يقول ليك واش رابح ولا خاسر، وواش تسكيلي ولا تصلح ولا تحبس.")
     c1, c2 = st.columns(2)
     with c1:
         taux = st.number_input("التحويل AreMedia (DH)", min_value=0.0, value=10.80, step=0.10, key="taux_tab1")
@@ -267,7 +505,7 @@ with tab1:
     elif hook > 0 and hook < 25:
         st.error("🔴 المشكل الرئيسي: الفيديو - Hook")
         st.write(f"Hook عندك **{hook:.1f}%**، خاصو يكون فوق **25%**. الناس كيسكروليو قبل ما يفهمو المنتج.")
-        st.write("**الحل:** بدل غير أول 3 ثواني، بدا بالمشكل نيشان بلا سلام بلا مقدمة.")
+        st.write("**الحل:** بدل غير أول 3 ثواني، بدا بالمشكل نيشان بلا سلام بلا مقدمة. رجع لـ 1 الفيديو وخود Hooks جداد.")
         st.write("**ما تقيسش:** الستور وAd Copy دابا، حيت الناس أصلا ما كيوصلو ليهم.")
     elif hold > 0 and hold < 30:
         st.error("🔴 المشكل الرئيسي: الفيديو - Hold")
@@ -283,12 +521,12 @@ with tab1:
     elif frequency >= 3:
         st.warning("🟠 المشكل الرئيسي: الكرياتيف عيا")
         st.write(f"Frequency عندك **{frequency:.1f}**، يعني نفس الواحد شاف الإعلان بزاف.")
-        st.write("**الحل:** دخل فيديو جديد بنفس الزاوية، ولا وسع الجمهور.")
+        st.write("**الحل:** دخل فيديو جديد بنفس الزاوية من 6 Hooks + واتساب، ولا وسع الجمهور.")
         st.write("**ما تقيسش:** الثمن والستور، المشكل في التكرار.")
     elif bounce > 70 or (clicks_link > 0 and click_to_lead < 20):
         st.error("🟠 المشكل الرئيسي: الستور")
         st.write(f"الفيديو خدام Hook **{hook:.1f}%** وCTR **{ctr_link:.2f}%**، ولكن Bounce **{bounce:.0f}%** وClick → Lead **{click_to_lead:.1f}%**. الناس كيكليكيو وما كيعمروش.")
-        st.write("**الحل:** راجع أول الصفحة: الثمن واضح؟ الدفع عند التوصيل باين؟ الفورم قصير؟ نفس الوعد ديال الفيديو كاين في الصفحة؟")
+        st.write("**الحل:** رجع لـ 2 الستور و5 مشاكل الستور. راجع أول الصفحة: الثمن واضح؟ الدفع عند التوصيل باين؟ الفورم قصير؟ نفس الوعد ديال الفيديو كاين في الصفحة؟")
         st.write("**ما تقيسش:** الفيديو، راه خدام وكيجيب الكليك.")
     elif leads > 0 and cpl_usd > max_cpl_usd:
         st.error("🛑 المشكل الرئيسي: CPL غالي على Breakeven")
@@ -297,7 +535,7 @@ with tab1:
     elif leads > 0 and cpl_usd <= target_cpl:
         st.success("🚀 ما كاين حتى مشكل كبير - الحملة رابحة")
         st.write(f"Hook **{hook:.1f}%** | CTR **{ctr_link:.2f}%** | CPL **{cpl_usd:.2f} $** تحت Target **{target_cpl:.2f} $** وBreakeven **{max_cpl_usd:.2f} $**.")
-        st.write("**الحل:** سكيلي +20% بشوية، وراقب CPL كل نهار.")
+        st.write("**الحل:** سكيلي +20% بشوية، وراقب CPL كل نهار. وفي آخر النهار دوز لـ 4 COD + الربح.")
     else:
         st.warning("⚠️ الحملة قريبة، ولكن باقي ما رابحاش مزيان")
         st.write(f"Hook **{hook:.1f}%** | Hold **{hold:.1f}%** | CTR **{ctr_link:.2f}%** | CPL **{cpl_usd:.2f} $** | Target **{target_cpl:.2f} $** | Breakeven **{max_cpl_usd:.2f} $**")
@@ -316,7 +554,7 @@ with tab1:
         st.error("🔴 المشكل غالبا في Confirmation")
         st.write(f"CONF عندك **{conf_m:.0f}%**، خاصو يكون فوق **55%**. DELIV عندك **{deliv_m:.0f}%**، يعني اللي كيتأكدو كيوصلو مزيان، المشكل قبل التوصيل.")
         st.write("**الاحتمالات:** التأكيد كيتعطل والليد كيبرد، كتعيط من نمرة مجهولة، ما كاينش سكريبت، الكليان كيقول غالي، ولا Leads ماشي حقيقيين.")
-        st.write("**الحل الأول:** عيط في أقل من 5 دقايق، عاود 3 مرات في أوقات مختلفة، وأكد الثمن من الأول بلا ما تخبيه.")
+        st.write("**الحل الأول:** عيط في أقل من 5 دقايق، عاود 3 مرات في أوقات مختلفة، وأكد الثمن من الأول بلا ما تخبيه. خود سكريبت واتساب من 6.")
         st.write("**ما تقيسش:** شركة التوصيل دابا، المشكل قبل ما تصيفط.")
     elif deliv_m < 45:
         st.warning("🟠 المشكل غالبا في التوصيل")
@@ -328,7 +566,7 @@ with tab1:
         st.error("🛑 Confirmation والتوصيل مزيانين، المشكل في الإعلان ولا المنتج")
         st.write(f"CONF **{conf_m:.0f}%** وDELIV **{deliv_m:.0f}%** مزيانين، ولكن CPL عندك **{cpl_usd:.2f} $** وBreakeven هو **{max_cpl_usd:.2f} $**.")
         st.write("**الاحتمالات:** الفيديو ما كيجبدش، الجمهور عيا، المنتج غالي، ولا المنتج ماشي بحال التصويرة والفيديو.")
-        st.write("**الحل الأول:** نقص CPL بتبديل Hook، ولا زيد الثمن ولا Bundle. ما تسكيليش حتى ينزل CPL تحت Breakeven.")
+        st.write("**الحل الأول:** نقص CPL بتبديل Hook من 1 الفيديو، ولا زيد الثمن ولا Bundle. ما تسكيليش حتى ينزل CPL تحت Breakeven.")
     elif leads > 0 and cpl_usd <= target_cpl:
         st.success("🚀 COD مزيان - تقدر تسكيلي")
         st.write(f"CONF **{conf_m:.0f}%** | DELIV **{deliv_m:.0f}%** | CPL **{cpl_usd:.2f} $** | Target **{target_cpl:.2f} $** | Breakeven **{max_cpl_usd:.2f} $**")
@@ -359,219 +597,17 @@ with tab1:
         elif leads > 0 and cpl_usd > 0 and cpl_usd < max_cpl_usd:
             st.warning(f"🐢 SCALE بشوية +10% - CPL {cpl_usd:.2f} $ بين Target {target_cpl:.2f} $ وBreakeven {max_cpl_usd:.2f} $. رابح ولكن قريب للخطر. سكيلي غير بشوية: {current_budget:.0f} $ -> {current_budget*1.1:.0f} $ -> {current_budget*1.21:.0f} $، وراقب CPL كل نهار. إلا فات Breakeven وقف.")
         elif hook < 20 and ctr_link < 0.8 and cpl_usd > max_cpl_usd * 1.3 and days >= 3:
-            st.error(f"🛑 KILL IT - راك خاسر، CPL {cpl_usd:.2f} $ فايت Breakeven {max_cpl_usd:.2f} $ بزاف، وHook وCTR طايحين. حبسها وبدل الكرياتيف.")
+            st.error(f"🛑 KILL IT - راك خاسر، CPL {cpl_usd:.2f} $ فايت Breakeven {max_cpl_usd:.2f} $ بزاف، وHook وCTR طايحين. حبسها وبدل الكرياتيف من 1 الفيديو.")
         elif leads > 0 and cpl_usd >= max_cpl_usd:
             st.error(f"🛑 راك خاسر، ما تسكيليش - CPL {cpl_usd:.2f} $ فايت Breakeven {max_cpl_usd:.2f} $. صلح المشكل اللي باين في التشخيص الفوق، ولا حبسها إلا بقات هاكا 3 أيام.")
         else:
             st.warning("🔧 FIX IT - صلح المشكل، ما تحبس ما تسكيلي.")
         st.write(f"Hook: {hook:.1f}% | Hold: {hold:.1f}% | CTR: {ctr_link:.2f}% | CPL: {cpl_usd:.2f} $ | Target: {target_cpl:.2f} $ | Breakeven: {max_cpl_usd:.2f} $ | CPM: {cpm:.2f} $ | CPC: {cpc_link:.2f} $")
-
-# ================= TAB 2 - VIDEO =================
-with tab2:
-    st.subheader("🎬 2. الفيديو - واش واجد قبل ما تصرف؟")
-    st.info("شنو تدير هنا: عمر الأجوبة على الفيديو ديالك قبل ما تطلقو. غادي يعطيك نقطة من 10، شنو تصلح، سكريبت كامل بالدارجة، 3 Hooks، وAd Copy واجد.")
-    c1, c2 = st.columns(2)
-    with c1:
-        product = st.text_input("شنو المنتج؟", placeholder="مثال: مكمل ألم المفاصل", key="t2_prod")
-        problem_product = st.text_input("شنو المشكل اللي كيحل؟", placeholder="مثال: ألم الركبة ملي تنوض الصباح", key="t2_prob")
-        benefice = st.text_input("شنو النتيجة اللي كتبان؟", placeholder="مثال: كنتمشى ونطلع الدروج بلا ألم", key="t2_benef")
-        audience = st.selectbox("شكون الجمهور؟", ["نساء 35-65", "رجال 35-65", "نساء 18-35", "رجال 18-35", "الأمهات", "رجال + نساء 35-65"], key="t2_aud")
-        prix_video = st.number_input("ثمن البيع (DH)", min_value=0.0, value=269.0, key="t2_prix")
-    with c2:
-        video_length = st.number_input("طول الفيديو (ثواني)", min_value=5, value=30, key="t2_len")
-        has_price = st.selectbox("واش الثمن كاين فالفيديو؟", ["لا", "إيه فاللخر", "إيه قبل 15 ثانية"], key="t2_price")
-        has_offer = st.selectbox("واش كاين عرض؟", ["لا", "توصيل فابور", "تخفيض", "1+1", "توصيل فابور + الدفع عند التوصيل"], key="t2_offer")
-        has_demo = st.selectbox("واش المنتج كيبان كيخدم؟", ["لا، غير هضرة", "إيه، كنوريه في يدي", "إيه، كنوري قبل / بعد"], key="t2_demo")
-        has_face = st.selectbox("شكون كيهضر؟", ["حتى واحد، غير تصاور", "صوت بلا وجه", "وجه حقيقي UGC بالدارجة"], key="t2_face")
-        has_subtitles = st.selectbox("واش كاينين Subtitles؟", ["لا", "إيه"], key="t2_sub")
-        has_proof = st.selectbox("واش كاين دليل / Reviews؟", ["لا", "إيه، كنقول أكثر من 500 واحد جربوه", "إيه، كنوري Reviews / تصاور كليان"], key="t2_proof")
-        has_cta = st.selectbox("واش كاين CTA واضح في اللخر؟", ["لا", "كنقول كليكي دابا", "كنقول كليكي دابا + العرض كيسالي اليوم"], key="t2_cta")
-
-    hook_text = st.text_area("شنو قلتي فأول 3 ثواني بالضبط؟", placeholder="مثال: واش ركبتك كتضرك ملي تنوض الصباح؟", key="t2_hook")
-    ad_copy = st.text_area("Ad Copy كامل", key="t2_copy")
-    video_file = st.file_uploader("Upload الفيديو (اختياري، غير باش تشوفو هنا)", type=["mp4", "mov"], key="vid")
-    if video_file:
-        st.video(video_file)
-
-    if st.button("🤖 حلل الفيديو وعطيني السكريبت", type="primary", key="ana2"):
-        prod = product or "المنتج"
-        prob = problem_product or "المشكل ديالك"
-        ben = benefice or "النتيجة كتبان"
-        score = 0
-        good, bad = [], []
-
-        hook_low = hook_text.strip()
-        if len(hook_low) < 10 or "سلام" in hook_low or "اليوم جبت" in hook_low or "مرحبا" in hook_low:
-            bad.append("🔴 Hook ميت: بديتي بالسلام ولا بالمقدمة. أول 3 ثواني خاصهم يكونو المشكل نيشان، بلا سلام.")
-        else:
-            score += 2
-            good.append("✅ Hook: بديتي بالمشكل نيشان، ما ضيعتيش أول 3 ثواني.")
-
-        if 20 <= video_length <= 35:
-            score += 1
-            good.append(f"✅ الطول: {video_length} ثانية مزيان، قصير وكيوصل الرسالة.")
-        elif video_length > 35:
-            bad.append(f"⚠️ الطول: {video_length} ثانية طويل. قصرو لـ 25-30 ثانية، حيد الهضرة الزايدة في الوسط.")
-        else:
-            bad.append(f"⚠️ الطول: {video_length} ثانية قصير بزاف، ما غاديش تقدر توري المنتج والنتيجة والعرض.")
-
-        if has_demo.startswith("إيه"):
-            score += 1.5
-            good.append("✅ Demo: المنتج كيبان كيخدم، هادا هو اللي كيبيع في COD.")
-        else:
-            bad.append("🔴 Demo ما كاينش: غير هضرة ما كتبيعش. وري المنتج في يدك، ولا قبل / بعد.")
-
-        if has_face == "وجه حقيقي UGC بالدارجة":
-            score += 1
-            good.append("✅ UGC: وجه حقيقي بالدارجة، هادا هو اللي خدام في المغرب.")
-        elif has_face == "صوت بلا وجه":
-            score += 0.5
-            bad.append("⚠️ صوت بلا وجه: خدام، ولكن وجه حقيقي كيجيب ثقة أكثر.")
-        else:
-            bad.append("🔴 غير تصاور: الناس ما كيثيقوش. صور وجه حقيقي كيهضر بالدارجة، وخا غير بالتليفون.")
-
-        if has_price == "إيه قبل 15 ثانية":
-            score += 1
-            good.append("✅ الثمن: باين بكري، الكليان كيعرف الثمن قبل ما يكليكي، وهادا كيعاون CONF.")
-        elif has_price == "إيه فاللخر":
-            score += 0.5
-            bad.append("⚠️ الثمن في اللخر: قدمو قبل 15 ثانية، باش ما يجيوكش Leads كيقولو غالي في التأكيد.")
-        else:
-            bad.append("🔴 الثمن ما كاينش في الفيديو: غادي يجيوك Leads، ومن بعد يقولو غالي ويطيح CONF.")
-
-        if has_offer != "لا":
-            score += 1
-            good.append(f"✅ العرض: {has_offer}، كيعطي سبب يكليكي دابا.")
-        else:
-            bad.append("⚠️ ما كاينش عرض: زيد توصيل فابور اليوم فقط + الدفع عند التوصيل.")
-
-        if has_proof.startswith("إيه"):
-            score += 1
-            good.append("✅ الدليل: كاين Reviews ولا عدد الكليان، كيزيد الثقة.")
-        else:
-            bad.append("⚠️ ما كاينش دليل: قول أكثر من 500 واحد في المغرب جربوه، ولا وري Reviews.")
-
-        if has_cta.startswith("كنقول كليكي دابا +"):
-            score += 1
-            good.append("✅ CTA: واضح وفيه الاستعجال، العرض كيسالي اليوم.")
-        elif has_cta.startswith("كنقول كليكي"):
-            score += 0.5
-            bad.append("⚠️ CTA كاين ولكن بلا استعجال: زيد العرض كيسالي اليوم، ولا Stock قليل.")
-        else:
-            bad.append("🔴 CTA ما كاينش: الناس كيتفرجو وما كيعرفوش شنو يديرو. قول في اللخر كليكي على الزر دابا.")
-
-        if has_subtitles == "إيه":
-            score += 0.5
-            good.append("✅ Subtitles: كاينين، مزيان حيت 80% كيتفرجو بلا صوت.")
-        else:
-            bad.append("⚠️ Subtitles ما كاينينش: 80% كيتفرجو بلا صوت، غادي يضيع عليك بزاف.")
-
-        if len(ad_copy) >= 80 and ("فابور" in ad_copy or "عند التوصيل" in ad_copy):
-            score += 0.5
-            good.append("✅ Ad Copy: فيه العرض والدفع عند التوصيل.")
-        elif len(ad_copy) < 50:
-            bad.append("⚠️ Ad Copy قصير بزاف: خاصو يكون فيه المشكل + العرض + الدفع عند التوصيل + CTA + الثمن.")
-        else:
-            bad.append("⚠️ Ad Copy ناقصو العرض: زيد التوصيل فابور + الدفع عند التوصيل + العرض كيسالي اليوم.")
-
-        score = min(round(score * 10 / 11, 1), 10)
-
-        st.divider()
-        m1, m2 = st.columns(2)
-        m1.metric("نقطة الفيديو", f"{score}/10")
-        if score >= 8:
-            m2.metric("القرار", "🚀 أطلق")
-            st.success("🚀 الفيديو واجد. أطلقو، ومن بعد حكم عليه بـ Hook Rate وCTR في Tab 1.")
-        elif score >= 5:
-            m2.metric("القرار", "🔧 صلح عاد أطلق")
-            st.warning("🔧 الفيديو قريب، ولكن صلح الحوايج الحمرين لتحت عاد أطلق، باش ما تضيعش Budget التيست.")
-        else:
-            m2.metric("القرار", "🛑 ما تطلقش")
-            st.error("🛑 ما تطلقش هاد الفيديو دابا. صلح Hook وDemo والثمن وCTA أولا، عاد صور من جديد بالسكريبت لتحت.")
-
-        st.subheader("✅ شنو مزيان")
-        for g in good:
-            st.write(g)
-        if not good:
-            st.write("باقي ما كاين حتى حاجة مزيانة باينة. بدا بالسكريبت لتحت.")
-
-        st.subheader("🔧 شنو خاصك تصلح بالترتيب")
-        for i, b in enumerate(bad, 1):
-            st.write(f"{i}. {b}")
-        if not bad:
-            st.write("ما كاين حتى مشكل كبير. أطلق وراقب الأرقام.")
-
-        st.divider()
-        st.subheader("🎬 3 Hooks واجدين للتصوير")
-        st.write(f"**Hook 1 - الألم:** واش {prob}؟ شوف هادي قبل ما تزيد تصبر...")
-        st.write(f"**Hook 2 - النتيجة:** {ben}، بلا ما تدير حتى حاجة صعيبة. شوف كيفاش...")
-        st.write(f"**Hook 3 - الغلط:** كتدير هاد الغلط وهو اللي زايد عليك {prob}، وأغلب الناس ما عارفينوش...")
-        st.write("صور نفس الفيديو بـ 3 Hooks، وحط كل واحد في Ad Set بوحدو. اللي جاب Hook Rate فوق 25% هو الرابح.")
-
-        st.subheader("📝 سكريبت كامل بالدارجة - صور بيه نيشان")
-        st.code(f"""[0-3 ثواني - Hook، وجهك قريب للكاميرا]
-واش {prob}؟ شوف هادي...
-
-[3-8 ثواني - المشكل]
-جربتي بزاف ديال الحوايج ووالو؟ حيت المشكل ماشي فيك، المشكل هو أنك ما لقيتيش الحل الصحيح.
-
-[8-18 ثانية - المنتج كيبان كيخدم]
-هادا {prod}. شوف كيفاش كيخدم... [وري المنتج في يدك، ولا قبل / بعد]
-{ben}.
-
-[18-23 ثانية - الدليل]
-أكثر من 500 واحد في المغرب جربوه، وشوف شنو قالو... [وري Reviews ولا تصاور كليان]
-
-[23-30 ثانية - العرض + CTA]
-اليوم فقط: {prix_video:.0f} درهم، التوصيل فابور، والدفع عند التوصيل، ما تخلص حتى يوصلك.
-كليكي على الزر لتحت دابا، العرض كيسالي اليوم وStock قليل.""", language="text")
-
-        st.subheader("✍️ Ad Copy واجد - كوبيه نيشان")
-        st.code(f"""كتعاني من {prob}؟ 😩
-
-{prod} كيعاونك: {ben}.
-أكثر من 500 واحد في المغرب جربوه.
-
-✅ التوصيل فابور اليوم فقط
-✅ الدفع عند التوصيل - ما تخلص حتى يوصلك
-✅ {prix_video:.0f} درهم فقط
-
-👉 كليكي على الزر دابا، العرض كيسالي اليوم!""", language="text")
-
-        st.subheader("✅ Checklist قبل ما تطلق")
-        st.write("- أول 3 ثواني: المشكل نيشان، بلا سلام بلا مقدمة")
-        st.write("- المنتج كيبان كيخدم قبل 10 ثواني")
-        st.write(f"- الثمن {prix_video:.0f} درهم باين في الفيديو وفي Ad Copy وفي الستور، نفس الثمن في كل بلاصة")
-        st.write("- التوصيل فابور + الدفع عند التوصيل باينين")
-        st.write("- CTA في اللخر: كليكي دابا + العرض كيسالي اليوم")
-        st.write("- Subtitles كاينين")
-        st.write("- نفس الوعد ديال الفيديو كاين في أول الصفحة ديال الستور")
-        st.write("- من بعد ما تطلق: صرفتي 25-35 $، حط ملف Export في Tab 1 وخود القرار")
-
-# ================= TAB 3 =================
-with tab3:
-    st.subheader("✨ 3. Hooks + واتساب")
-    st.info("شنو تدير هنا: دخل المنتج والمشكل والثمن، وخود 5 Hooks وسكريبت واتساب للتأكيد واجدين للكوبي.")
-    p3 = st.text_input("شنو المنتج؟", key="t3_prod")
-    prob3 = st.text_input("شنو المشكل؟", key="t3_prob")
-    prix3 = st.number_input("ثمن البيع (DH)", min_value=0.0, value=269.0, key="t3_prix")
-    if st.button("🤖 عطيني Hooks + واتساب", type="primary", key="btn_t3"):
-        st.write(f"**1. الألم:** واش {prob3} كتضرك ملي تنوض الصباح؟")
-        st.write(f"**2. النتيجة:** شوف النتيجة في 7 أيام مع {p3}")
-        st.write(f"**3. الغلط:** كتدير هاد الغلط وهو اللي زايد عليك {prob3}")
-        st.write("**4. العرض:** التوصيل فابور اليوم فقط + الدفع عند التوصيل")
-        st.write(f"**5. القصة:** كنت كنعاني من {prob3} حتى جربت هادي")
-        st.code(f"""سلام عليكم، معاك من {p3} 🙂
-واش نتا اللي طلبتي {p3}؟
-الثمن: {prix3:.0f} DH، التوصيل فابور، الدفع عند التوصيل.
-باش نأكد الطلب: سميتك الكاملة؟ المدينة؟ واش الفلوس واجدين؟
-إلا أكدتي دابا، كنصيفطو اليوم وكيوصلك غدا ولا بعد غدا.""", language="text")
-        st.write("**قال غالي:** ما تنقصش الثمن، قول الثمن فيه التوصيل والدفع عند التوصيل.")
-        st.write("**قال نشاور:** قول نحجز ليك واحد؟ Stock كيسالي اليوم، ونعاود نعيط من بعد ساعتين.")
+        st.info("من بعد القرار، في آخر النهار دوز لـ 4 COD + الربح باش تشوف الربح الحقيقي.")
 
 # ================= TAB 4 - COD =================
 with tab4:
-    st.subheader("🩺 4. COD + الربح - واش رابح بالصح؟")
+    st.subheader("🩺 4. COD + الربح - آخر النهار")
     st.info("شنو تدير هنا: دخل Leads وConfirmation وDelivered بيدك، وCPL والثمن والتكلفة. غادي يحسب ليك CONF وDELIV والربح الصافي، ويعلمك إلا كنتي خاسر.")
     periode = st.radio("الأرقام ديال شنو؟", ["نهار واحد", "سيمانة", "شهر كامل"], horizontal=True, key="periode")
     jours = {"نهار واحد": 1, "سيمانة": 7, "شهر كامل": 30}[periode]
@@ -637,7 +673,7 @@ with tab4:
         if cpl_usd4 > be_usd:
             st.error(f"🛑 CPL ديالك {cpl_usd4:.2f} $ فايت Breakeven {be_usd:.2f} $، راك خاسر في كل Lead.")
     if conf_rate < 60 and leads4:
-        st.warning("⚠️ CONF طايح: عيط في أقل من 5 دقايق، من نمرة 06، وسول واش الفلوس واجدين.")
+        st.warning("⚠️ CONF طايح: عيط في أقل من 5 دقايق، من نمرة 06، وسول واش الفلوس واجدين. خود سكريبت واتساب من 6.")
     if deliv_rate < 65 and confirmes4:
         st.warning("⚠️ DELIV طايح: أكد الثمن والمدينة، وقول للكليان يشد التليفون ملي يوصل التوصيل.")
     st.divider()
@@ -665,56 +701,9 @@ with tab4:
             m2.metric("Delivered في النهار", f"{deliv_mois/nb_jours:.1f}")
             m3.metric("الربح في البياسة", f"{profit_par_deliv:.0f} DH")
 
-# ================= TAB 5 =================
+# ================= TAB 5 - STORE PROBLEMS =================
 with tab5:
-    st.subheader("🌐 5. الستور - واش الصفحة واجدة تبيع؟")
-    st.info("شنو تدير هنا: حط اللين ديال صفحة المنتج، وغادي يشوف السرعة والثمن وCTA والدفع عند التوصيل وReviews وBundle، ويعطيك نقطة من 10.")
-    url_site = st.text_input("حط اللين ديال الستور", placeholder="https://example.store", key="lp_url")
-    lp_imgs = st.file_uploader("ولا حط تصاور Landing Page", type=["png", "jpg", "jpeg", "webp"], accept_multiple_files=True, key="lp_imgs")
-    if lp_imgs:
-        cols = st.columns(3)
-        for i, f in enumerate(lp_imgs):
-            with cols[i % 3]:
-                st.image(f, caption=f"تصويرة {i+1}", use_container_width=True)
-        st.write("الترتيب الصحيح: 1 المنتج+الثمن+CTA، 2 المنتج كيخدم/قبل بعد، 3 العلبة، 4 فيديو، 5 Reviews، 6 Bundle+زر الشراء.")
-    if st.button("🤖 شوف الستور من اللين", type="primary", key="btn_lp"):
-        if not url_site.startswith("http"):
-            st.error("حط اللين كامل كيبدا بـ https://")
-        else:
-            try:
-                t0 = time.time()
-                req = urllib.request.Request(url_site, headers={"User-Agent": "Mozilla/5.0"})
-                html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", errors="ignore")
-                load = time.time() - t0
-                low = html.lower()
-                nb_img = len(re.findall(r"<img", low))
-                nb_inputs = len(re.findall(r"<input", low))
-                checks = {
-                    "الثمن": any(x in low for x in ["dh", "درهم", "mad"]),
-                    "CTA": any(x in low for x in ["اطلب", "add to cart", "buy now", "commander", "order"]),
-                    "الدفع عند التوصيل": any(x in low for x in ["الدفع عند التوصيل", "cash on delivery", "عند الاستلام", "حتى توصلك"]),
-                    "التوصيل فابور": any(x in low for x in ["فابور", "free shipping", "gratuit", "مجاني", "بالمجان"]),
-                    "Reviews": any(x in low for x in ["review", "avis", "تقييم", "آراء", "الزبناء"]),
-                    "Bundle": any(x in low for x in ["1+1", "2+1", "bundle", "pack"]),
-                    "فيديو/GIF": any(x in low for x in ["<video", "youtube", ".mp4", ".gif"]),
-                }
-                score = sum(checks.values()) + (1 if nb_img >= 3 else 0) + (1 if load <= 2 else 0) + (1 if 1 <= nb_inputs <= 3 else 0)
-                st.write(f"السرعة: **{load:.1f}s** | التصاور: **{nb_img}** | خانات الفورم: **{nb_inputs}**")
-                for name, ok in checks.items():
-                    st.write(f"{'✅' if ok else '🚨'} {name}: {'كاين' if ok else 'ما لقيتوش واضح'}")
-                st.subheader(f"التقييم: {score}/10")
-                if score >= 8:
-                    st.success("✅ الستور واجد، أطلق وسكيلي.")
-                elif score >= 5:
-                    st.warning("⚠️ الستور متوسط، صلح الناقص عاد أطلق.")
-                else:
-                    st.error("🛑 ما تطلقش إعلانات دابا، صلح الستور أولا.")
-            except Exception as e:
-                st.error(f"ما قدرتش ندخل للستور: {e}")
-
-# ================= TAB 6 - STORE =================
-with tab6:
-    st.subheader("🏪 6. مشاكل الستور - علاش الزوار ما كيطلبوش؟")
+    st.subheader("🏪 5. مشاكل الستور - مرة في السيمانة")
     st.info("شنو تدير هنا: حمل الشيت كامل Excel من Google Sheet وحطو هنا. غادي يقرا traks وOrders وprobleme، ويقول ليك فين كيضيعو الزوار وشنو تصلح أولا.")
     st.write("من Google Sheet: Fichier ثم Télécharger ثم Microsoft Excel (.xlsx)، ماشي CSV.")
     store_file = st.file_uploader("حط ملف الشيت Excel هنا", type=["xlsx", "xls", "csv"], key="store_sheet")
@@ -860,7 +849,7 @@ with tab6:
                 if missing > 0:
                     st.warning(f"⚠️ {missing} طلب ناقصو العنوان. أكد المدينة والعنوان في مكالمة التأكيد قبل ما تصيفط.")
 
-            st.info("ℹ️ Confirmation وDelivered كتدخلهم بيدك في Tab 4، ما خاصك حتى عمود status هنا.")
+            st.info("ℹ️ Confirmation وDelivered كتدخلهم بيدك في 4 COD + الربح، ما خاصك حتى عمود status هنا.")
 
         # ---------- PROBLEME ----------
         if probleme_df is not None and len(probleme_df) > 0:
@@ -895,7 +884,7 @@ with tab6:
                     elif "نفكر" in top_problem:
                         st.write("ناقص الاستعجال. زيد العرض كيسالي اليوم، Stock قليل، وحجز ليه واحد وعاود عيط من بعد ساعتين.")
                     elif "فهمتش" in top_problem or "شرح" in top_problem:
-                        st.write("الشرح ناقص في الفيديو والصفحة. وري المنتج كيخدم، قبل / بعد، وكيفاش كيستعمل في 3 خطوات.")
+                        st.write("الشرح ناقص في الفيديو والصفحة. رجع لـ 1 الفيديو و2 الستور، وري المنتج كيخدم، قبل / بعد، وكيفاش كيستعمل في 3 خطوات.")
                     elif "خايف" in top_problem or "يوصلنيش" in top_problem:
                         st.write("الثقة ناقصة. كبر الدفع عند التوصيل في أول الصفحة، زيد Reviews وتصاور كليان، وقول ما تخلص حتى يوصلك.")
                     elif "الموقع" in top_problem or "مشكل آخر" in top_problem:
@@ -905,3 +894,24 @@ with tab6:
 
         if traks_df is None and orders_df is None and probleme_df is None:
             st.warning("ما لقيت لا traks لا Orders لا probleme. تأكد حملتي الشيت كامل Excel، ماشي غير ورقة وحدة.")
+
+# ================= TAB 6 =================
+with tab6:
+    st.subheader("✨ 6. Hooks + واتساب - ملي تحتاج كرياتيف جديد")
+    st.info("شنو تدير هنا: دخل المنتج والمشكل والثمن، وخود 5 Hooks وسكريبت واتساب للتأكيد واجدين للكوبي.")
+    p3 = st.text_input("شنو المنتج؟", key="t3_prod")
+    prob3 = st.text_input("شنو المشكل؟", key="t3_prob")
+    prix3 = st.number_input("ثمن البيع (DH)", min_value=0.0, value=269.0, key="t3_prix")
+    if st.button("🤖 عطيني Hooks + واتساب", type="primary", key="btn_t3"):
+        st.write(f"**1. الألم:** واش {prob3} كتضرك ملي تنوض الصباح؟")
+        st.write(f"**2. النتيجة:** شوف النتيجة في 7 أيام مع {p3}")
+        st.write(f"**3. الغلط:** كتدير هاد الغلط وهو اللي زايد عليك {prob3}")
+        st.write("**4. العرض:** التوصيل فابور اليوم فقط + الدفع عند التوصيل")
+        st.write(f"**5. القصة:** كنت كنعاني من {prob3} حتى جربت هادي")
+        st.code(f"""سلام عليكم، معاك من {p3} 🙂
+واش نتا اللي طلبتي {p3}؟
+الثمن: {prix3:.0f} DH، التوصيل فابور، الدفع عند التوصيل.
+باش نأكد الطلب: سميتك الكاملة؟ المدينة؟ واش الفلوس واجدين؟
+إلا أكدتي دابا، كنصيفطو اليوم وكيوصلك غدا ولا بعد غدا.""", language="text")
+        st.write("**قال غالي:** ما تنقصش الثمن، قول الثمن فيه التوصيل والدفع عند التوصيل.")
+        st.write("**قال نشاور:** قول نحجز ليك واحد؟ Stock كيسالي اليوم، ونعاود نعيط من بعد ساعتين.")
