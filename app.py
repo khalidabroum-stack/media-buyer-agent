@@ -38,14 +38,11 @@ div[data-testid="stCode"] * {color: #e2e8f0 !important;}
 .stButton > button[kind="primary"] {background: linear-gradient(90deg, #16a34a, #22c55e) !important; color: white !important;}
 .stButton > button[kind="primary"] p {color: white !important;}
 div[data-testid="stFileUploader"] {background: #f8fafc !important; border: 2px dashed #86efac !important; border-radius: 18px !important; padding: 12px !important;}
-div[data-testid="stFileUploader"] section {background: #ffffff !important; background-color: #ffffff !important; border: 1px solid #cbd5e1 !important; border-radius: 16px !important;}
+div[data-testid="stFileUploader"] section {background: #ffffff !important; border: 1px solid #cbd5e1 !important; border-radius: 16px !important;}
 div[data-testid="stFileUploader"] * {color: #0f172a !important;}
 div[data-testid="stFileUploader"] button {background: linear-gradient(90deg, #16a34a, #22c55e) !important; color: #ffffff !important; border: none !important; border-radius: 12px !important; font-weight: 900 !important;}
 div[data-testid="stFileUploader"] button * {color: #ffffff !important;}
-div[data-testid="stMetricDelta"], div[data-testid="stMetricDelta"] > div {background: #ffffff !important; background-color: #ffffff !important; border: 1px solid #86efac !important; border-radius: 999px !important; padding: 2px 10px !important;}
-div[data-testid="stMetricDelta"] * {color: #14532d !important; background: transparent !important;}
-div[data-testid="stNumberInput"] button {background: #e2e8f0 !important; background-color: #e2e8f0 !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important;}
-div[data-testid="stNumberInput"] button * {color: #0f172a !important; fill: #0f172a !important;}
+div[data-testid="stNumberInput"] button {background: #e2e8f0 !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important;}
 div[data-baseweb="popover"], div[data-baseweb="menu"], ul[data-baseweb="menu"] {background: #ffffff !important;}
 div[data-baseweb="popover"] *, div[data-baseweb="menu"] * {color: #0f172a !important;}
 @media (max-width: 700px) {.hero h1 {font-size: 32px;} div[data-testid="stTabs"] {padding: 14px;}}
@@ -111,103 +108,150 @@ with tab0:
 # ================= TAB 1 - METRICS =================
 with tab1:
     st.subheader("📊 Metrics ديال Media Buyer")
-    st.write("حط ملف CSV من حساب Media Buyer، ولا دخل الأرقام بيدك إلا باقي ما عندك Result. Spend كيجي بالدولار وكيتحول لدرهم حقيقي.")
+    st.write("حط ملف CSV من Ads Manager. الكود غادي يقرا: Hook, Hold, Video Rates, CTR Link, CPC Link, Bounce Rate.")
     c1, c2 = st.columns(2)
     with c1:
         taux = st.number_input("التحويل AreMedia (DH)", min_value=0.0, value=10.80, step=0.10, key="taux_tab1")
     with c2:
         fees = st.number_input("Fees AreMedia (%)", min_value=0.0, value=10.0, step=1.0, key="fees_tab1")
+
     uploaded = st.file_uploader("Upload CSV / Excel من Meta Ads", type=["csv", "xlsx", "xls"], key="exp")
     data = {}
+
     if uploaded is not None:
         df = pd.read_csv(uploaded) if uploaded.name.endswith(".csv") else pd.read_excel(uploaded)
         if len(df) == 0 or "No data available" in str(df.values):
-            st.error("🚨 الفايل خاوي! تأكد راك في حساب Media Buyer، دير Last 30 days ولا Lifetime، وتأكد Spend وResults باينين عاد Export")
+            st.error("🚨 الفايل خاوي! دير Last 30 days ولا Lifetime، وتأكد Spend وResults باينين عاد Export")
             st.stop()
+        df.columns = [str(c).strip() for c in df.columns]
+
         def find_col(possibles):
+            lower = {c.lower(): c for c in df.columns}
+            for p in possibles:
+                if p.lower() in lower:
+                    return lower[p.lower()]
             for c in df.columns:
                 for p in possibles:
                     if p.lower() in c.lower():
                         return c
             return None
+
         def get(row, col):
             try:
                 if col is None or pd.isna(row[col]):
                     return 0.0
-                return float(str(row[col]).replace(",", "").replace(" ", ""))
+                txt = str(row[col]).replace(",", "").replace(" ", "")
+                txt = txt.replace("%", "").replace("$", "").replace("MAD", "").replace("DH", "")
+                return float(txt)
             except Exception:
                 return 0.0
-        col_campaign = find_col(["campaign name"])
-        if col_campaign and df[col_campaign].dropna().nunique() > 0:
-            selected = st.selectbox("Campaign Name", df[col_campaign].dropna().unique().tolist())
-            row = df[df[col_campaign] == selected].iloc[0]
+
+        col_name = find_col(["Ad name", "Ad set name", "Campaign name"])
+        if col_name and df[col_name].dropna().nunique() > 0:
+            selected = st.selectbox("ختار الإعلان", df[col_name].dropna().unique().tolist(), key="selected_ad")
+            row = df[df[col_name] == selected].iloc[0]
         else:
             row = df.iloc[0]
+
         data = {
-            "spend_usd": get(row, find_col(["amount spent"])),
-            "impressions": get(row, find_col(["impressions"])),
-            "reach": get(row, find_col(["reach"])),
-            "frequency": get(row, find_col(["frequency"])),
-            "clicks_link": get(row, find_col(["link clicks"])),
-            "clicks_all": get(row, find_col(["clicks (all)"])),
-            "landing": get(row, find_col(["landing page views"])),
-            "leads": get(row, find_col(["leads"])) or get(row, find_col(["results"])),
-            "engagements": get(row, find_col(["post engagements"])),
-            "comments": get(row, find_col(["post comments"])),
-            "reactions": get(row, find_col(["post reactions"])),
-            "saves": get(row, find_col(["post saves"])),
-            "shares": get(row, find_col(["post shares"])),
+            "spend_usd": get(row, find_col(["Amount spent"])),
+            "results": get(row, find_col(["Results"])),
+            "cost_per_result": get(row, find_col(["Cost per result"])),
+            "impressions": get(row, find_col(["Impressions"])),
+            "reach": get(row, find_col(["Reach"])),
+            "frequency": get(row, find_col(["Frequency"])),
+            "cpm": get(row, find_col(["CPM (cost per 1,000 impressions)", "CPM"])),
+            "ctr_link": get(row, find_col(["CTR (link click-through rate)"])),
+            "cpc_link": get(row, find_col(["CPC (cost per link click)"])),
+            "clicks_link": get(row, find_col(["Link clicks"])),
+            "hook": get(row, find_col(["Hook rate"])),
+            "hold": get(row, find_col(["Hold Rate"])),
+            "v25": get(row, find_col(["Video 25% Rate"])),
+            "v50": get(row, find_col(["Video 50% Rate"])),
+            "v75": get(row, find_col(["Video 75% Rate"])),
+            "v95": get(row, find_col(["Video 95% Rate"])),
+            "v100": get(row, find_col(["Video 100% Rate"])),
+            "engagements": get(row, find_col(["Post engagements"])),
+            "comments": get(row, find_col(["Post comments"])),
+            "reactions": get(row, find_col(["Post reactions"])),
+            "saves": get(row, find_col(["Post saves"])),
+            "shares": get(row, find_col(["Post shares"])),
+            "page_speed": get(row, find_col(["page speede rate", "page speed rate", "page speed"])),
+            "bounce": get(row, find_col(["Bounce Rate"])),
         }
-        st.success("✅ قريت الملف. الأرقام لتحت جايين من Media Buyer، تقدر تبدلهم بيدك إلا بغيتي.")
+        st.success(f"✅ قريت الملف: {len(df)} سطر و {len(df.columns)} عمود")
     else:
         st.info("باقي ما حطيتي ملف. دخل الأرقام بيدك لتحت، ولا خليهم 0 حتى تطلق الحملة.")
+
     c1, c2, c3 = st.columns(3)
     with c1:
         spend_usd = st.number_input("Amount spent ($)", min_value=0.0, value=float(data.get("spend_usd", 0)), step=1.0, key="m_spend")
         impressions = st.number_input("Impressions", min_value=0.0, value=float(data.get("impressions", 0)), step=100.0, key="m_impr")
         reach = st.number_input("Reach", min_value=0.0, value=float(data.get("reach", 0)), step=100.0, key="m_reach")
     with c2:
-        leads = st.number_input("Results / Leads", min_value=0.0, value=float(data.get("leads", 0)), step=1.0, key="m_leads")
+        leads = st.number_input("Results / Leads", min_value=0.0, value=float(data.get("results", 0)), step=1.0, key="m_leads")
         clicks_link = st.number_input("Link clicks", min_value=0.0, value=float(data.get("clicks_link", 0)), step=1.0, key="m_link")
-        clicks_all = st.number_input("Clicks (all)", min_value=0.0, value=float(data.get("clicks_all", 0)), step=1.0, key="m_clicks")
+        frequency_input = st.number_input("Frequency", min_value=0.0, value=float(data.get("frequency", 0)), step=0.1, key="m_freq")
     with c3:
-        landing = st.number_input("Landing page views", min_value=0.0, value=float(data.get("landing", 0)), step=1.0, key="m_landing")
         engagements = st.number_input("Post engagements", min_value=0.0, value=float(data.get("engagements", 0)), step=1.0, key="m_eng")
         comments = st.number_input("Comments", min_value=0.0, value=float(data.get("comments", 0)), step=1.0, key="m_com")
         reactions = st.number_input("Reactions", min_value=0.0, value=float(data.get("reactions", 0)), step=1.0, key="m_react")
         saves_shares = st.number_input("Saves + Shares", min_value=0.0, value=float(data.get("saves", 0) + data.get("shares", 0)), step=1.0, key="m_saves")
+
+    st.write("**الفيديو والصفحة - كيجيو من الملف**")
+    c1, c2, c3, c4 = st.columns(4)
+    with c1:
+        hook = st.number_input("Hook rate (%)", min_value=0.0, value=float(data.get("hook", 0)), step=0.1, key="m_hook")
+        hold = st.number_input("Hold Rate (%)", min_value=0.0, value=float(data.get("hold", 0)), step=0.1, key="m_hold")
+    with c2:
+        v25 = st.number_input("Video 25% Rate (%)", min_value=0.0, value=float(data.get("v25", 0)), step=0.1, key="m_v25")
+        v50 = st.number_input("Video 50% Rate (%)", min_value=0.0, value=float(data.get("v50", 0)), step=0.1, key="m_v50")
+    with c3:
+        v75 = st.number_input("Video 75% Rate (%)", min_value=0.0, value=float(data.get("v75", 0)), step=0.1, key="m_v75")
+        v95 = st.number_input("Video 95% Rate (%)", min_value=0.0, value=float(data.get("v95", 0)), step=0.1, key="m_v95")
+        v100 = st.number_input("Video 100% Rate (%)", min_value=0.0, value=float(data.get("v100", 0)), step=0.1, key="m_v100")
+    with c4:
+        page_speed = st.number_input("Page speed", min_value=0.0, value=float(data.get("page_speed", 0)), step=0.1, key="m_speed")
+        bounce = st.number_input("Bounce Rate (%)", min_value=0.0, value=float(data.get("bounce", 0)), step=0.1, key="m_bounce")
+
     spend_dh = spend_usd * taux * (1 + fees / 100)
-    cpl_usd = spend_usd / leads if leads > 0 else 0
-    cpl_dh = spend_dh / leads if leads > 0 else 0
-    cpm = spend_usd / impressions * 1000 if impressions > 0 else 0
-    ctr_link = clicks_link / impressions * 100 if impressions > 0 else 0
-    ctr_all = clicks_all / impressions * 100 if impressions > 0 else 0
-    cpc_link = spend_usd / clicks_link if clicks_link > 0 else 0
-    cpc_all = spend_usd / clicks_all if clicks_all > 0 else 0
-    frequency = impressions / reach if reach > 0 else float(data.get("frequency", 0))
+    cpl_usd = spend_usd / leads if leads > 0 else float(data.get("cost_per_result", 0))
+    cpl_dh = spend_dh / leads if leads > 0 else cpl_usd * taux * (1 + fees / 100)
+    cpm = float(data.get("cpm", 0)) or (spend_usd / impressions * 1000 if impressions > 0 else 0)
+    ctr_link = float(data.get("ctr_link", 0)) or (clicks_link / impressions * 100 if impressions > 0 else 0)
+    cpc_link = float(data.get("cpc_link", 0)) or (spend_usd / clicks_link if clicks_link > 0 else 0)
+    frequency = frequency_input or (impressions / reach if reach > 0 else 0)
     click_to_lead = leads / clicks_link * 100 if clicks_link > 0 else 0
-    lead_rate = leads / landing * 100 if landing > 0 else 0
+
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Amount Spent", f"{spend_usd:.2f} $", f"{spend_dh:.0f} DH مع Fees")
     m2.metric("Results / Leads", f"{leads:.0f}")
     m3.metric("CPL", f"{cpl_usd:.2f} $", f"{cpl_dh:.2f} DH حقيقي" if leads > 0 else "باقي ما كاين Lead")
     m4.metric("CPM", f"{cpm:.2f} $")
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("CTR Link", f"{ctr_link:.2f}%")
-    m2.metric("CPC Link", f"{cpc_link:.2f} $")
-    m3.metric("CTR All", f"{ctr_all:.2f}%")
-    m4.metric("CPC All", f"{cpc_all:.2f} $")
+    m1.metric("Hook Rate", f"{hook:.1f}%")
+    m2.metric("Hold Rate", f"{hold:.1f}%")
+    m3.metric("CTR Link", f"{ctr_link:.2f}%")
+    m4.metric("CPC Link", f"{cpc_link:.2f} $")
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Frequency", f"{frequency:.2f}")
     m2.metric("Click → Lead", f"{click_to_lead:.1f}%")
-    m3.metric("Lead Rate", f"{lead_rate:.1f}%")
+    m3.metric("Bounce Rate", f"{bounce:.0f}%")
     m4.metric("Engagements", f"{engagements:.0f}", f"Comments {comments:.0f} | Reactions {reactions:.0f} | Saves+Shares {saves_shares:.0f}")
+    st.write(f"Video: 25% {v25:.1f}% | 50% {v50:.1f}% | 75% {v75:.1f}% | 95% {v95:.1f}% | 100% {v100:.1f}% | Page speed {page_speed}")
+
     if spend_usd > 0 and leads == 0:
-        st.warning("⚠️ صرفتي وباقي 0 Lead. شوف CTR: إلا ضعيف المشكل في الفيديو، إلا مزيان والكليك كاين المشكل في الستور.")
-    if frequency >= 3:
-        st.warning("⚠️ Frequency طالعة، نفس الناس شافو الإعلان بزاف والكرياتيف بدا كيعيا.")
+        st.warning("⚠️ صرفتي وباقي 0 Lead. شوف Hook وCTR: إلا ضعاف المشكل في الفيديو، إلا مزيانين والكليك كاين المشكل في الستور.")
+    if hook > 0 and hook < 25:
+        st.warning("⚠️ Hook ضعيف، بدل أول 3 ثواني.")
+    if hold > 0 and hold < 30:
+        st.warning("⚠️ Hold ضعيف، الناس كيخرجو بكري. قصر الفيديو وقدم العرض.")
     if impressions > 0 and ctr_link < 1:
-        st.warning("⚠️ CTR Link ضعيف، المشكل في Hook ولا الكرياتيف.")
+        st.warning("⚠️ CTR Link ضعيف، المشكل في CTA ولا العرض.")
+    if frequency >= 3:
+        st.warning("⚠️ Frequency طالعة، الكرياتيف بدا كيعيا.")
+    if bounce > 70:
+        st.warning("⚠️ Bounce طالع، الصفحة ما مطابقةش الفيديو ولا الثمن كيخلعهم.")
     if clicks_link > 0 and click_to_lead < 20:
         st.warning("⚠️ الناس كيكليكيو وما كيعمروش، راجع الستور والثمن والفورم.")
 
@@ -224,6 +268,7 @@ with tab1:
     with c4:
         livraison_m = st.number_input("التوصيل Specsellers (DH)", min_value=0.0, value=65.0, key="livraison_m")
         retour_m = st.number_input("الرجوع (DH)", min_value=0.0, value=0.0, key="retour_m")
+
     marge_m = prix_m - cout_m - livraison_m
     conf_r, deliv_r = conf_m / 100, deliv_m / 100
     retours_par_deliv = (1 - deliv_r) / deliv_r if deliv_r > 0 else 0
@@ -234,14 +279,16 @@ with tab1:
     profit_par_deliv = marge_reelle - pub_par_deliv
     profit_par_lead = profit_par_deliv * conf_r * deliv_r
     profit_attendu = profit_par_lead * leads
+
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("أقصى CPL تقدر تخلص", f"{max_cpl_usd:.2f} $", f"{max_cpl_dh:.2f} DH")
     m2.metric("الإعلان في بياسة موصلة", f"{pub_par_deliv:.0f} DH")
     m3.metric("الربح في بياسة موصلة", f"{profit_par_deliv:.0f} DH")
     m4.metric("الربح في كل Lead", f"{profit_par_lead:.2f} DH")
+
     if leads > 0 and cpl_dh > 0:
         if cpl_dh < max_cpl_dh * 0.7:
-            st.success(f"🚀 SCALE - CPL {cpl_dh:.2f} DH وأقصى CPL {max_cpl_dh:.2f} DH. الربح المتوقع: {profit_attendu:.0f} DH قبل كراء الحساب")
+            st.success(f"🚀 SCALE - CPL {cpl_dh:.2f} DH وأقصى CPL {max_cpl_dh:.2f} DH. الربح المتوقع: {profit_attendu:.0f} DH")
         elif cpl_dh < max_cpl_dh:
             st.warning(f"⚠️ رابح ولكن قريب للخطر - CPL {cpl_dh:.2f} DH وأقصى CPL {max_cpl_dh:.2f} DH")
         else:
@@ -250,18 +297,14 @@ with tab1:
         st.info(f"باقي ما عندك Lead. إلا فات CPL ديالك {max_cpl_usd:.2f} $، راك خاسر بهاد الثمن وCONF وDELIV.")
 
     st.divider()
-    st.write("**الفيديو - من Ad بوحدو**")
     c1, c2 = st.columns(2)
     with c1:
-        views_3s = st.number_input("3-Second Video Views", min_value=0, value=0, key="v3")
-        views_15s = st.number_input("15-Second Video Views", min_value=0, value=0, key="v15")
-    with c2:
         target_cpl = st.number_input("Target CPL (DH)", min_value=0.0, value=20.0, key="tcpl")
+    with c2:
         current_budget = st.number_input("Budget دابا (DH/نهار)", min_value=0.0, value=200.0, key="bud")
         days = st.number_input("شحال من نهار خدامة؟", min_value=1, value=3, key="days")
+
     if st.button("🤖 Analyze - نطفي، نصلح، ولا نسكيلي؟", type="primary", key="ana1"):
-        hook = views_3s / impressions * 100 if impressions > 0 else 0
-        hold = views_15s / views_3s * 100 if views_3s > 0 else 0
         if spend_dh < 150:
             st.info(f"⏳ WAIT - صرفتي غير {spend_dh:.0f} DH حقيقية. خليها حتى 300-400 DH عاد حكم.")
         elif hook >= 25 and ctr_link >= 1 and 0 < cpl_dh <= target_cpl:
