@@ -11,9 +11,147 @@ from urllib.parse import urlparse, parse_qs, urljoin
 import re
 import time
 
-st.set_page_config(page_title="Agent V11 - Expert Complet", page_icon="🤖", layout="wide")
-st.title("🤖 Agent V11 - Expert Complet")
-st.write("الحملة + الفيديو + الكوبي + السكيلينغ + الستور - كلشي فبلاصة وحدة")
+st.set_page_config(page_title="Media Buyer Agent", page_icon="🤖", layout="wide")
+
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
+
+html, body, [class*="css"] {font-family: 'Cairo', sans-serif !important;}
+.stApp {background: #f1f5f9;}
+.block-container {max-width: 1180px; padding-top: 1rem; padding-bottom: 3rem;}
+#MainMenu, footer, header {visibility: hidden;}
+
+.hero {
+    direction: rtl;
+    background: linear-gradient(135deg, #020617 0%, #0f172a 55%, #052e16 100%);
+    border: 1px solid #1e293b;
+    border-radius: 24px;
+    padding: 34px 28px 30px;
+    text-align: center;
+    color: white;
+    box-shadow: 0 18px 45px rgba(2, 6, 23, .35);
+    margin-bottom: 18px;
+}
+.hero .badge {
+    display: inline-block;
+    background: rgba(34,197,94,.15);
+    color: #4ade80;
+    border: 1px solid rgba(74,222,128,.45);
+    font-weight: 800;
+    font-size: 13px;
+    padding: 5px 16px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+}
+.hero h1 {
+    font-size: 46px;
+    font-weight: 900;
+    margin: 0;
+    color: white;
+    line-height: 1.2;
+}
+.hero h1 span {color: #22c55e;}
+.hero p {
+    font-size: 17px;
+    color: #cbd5e1;
+    margin: 10px auto 20px;
+    max-width: 720px;
+}
+.pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+.pill {
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.14);
+    color: #e2e8f0;
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-weight: 700;
+    font-size: 14px;
+}
+.pill b {color: #4ade80;}
+
+div[data-testid="stTabs"] {
+    direction: rtl;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 24px;
+    padding: 16px 20px 26px;
+    box-shadow: 0 14px 40px rgba(15,23,42,.10);
+}
+div[data-testid="stTabs"] button[role="tab"] {
+    font-family: 'Cairo', sans-serif !important;
+    font-weight: 800;
+    font-size: 15px;
+    color: #475569;
+    border-radius: 999px;
+    padding: 9px 15px;
+    margin-left: 4px;
+}
+div[data-testid="stTabs"] button[role="tab"]:hover {
+    background: #f0fdf4;
+    color: #15803d;
+}
+div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
+    background: linear-gradient(90deg, #16a34a, #22c55e);
+    color: white;
+    box-shadow: 0 8px 20px rgba(34,197,94,.35);
+}
+div[data-testid="stMarkdownContainer"] {direction: rtl; text-align: right;}
+div[data-testid="stMetric"] {
+    background: linear-gradient(180deg, #f0fdf4, #dcfce7);
+    border: 1px solid #86efac;
+    border-radius: 18px;
+    padding: 16px;
+    text-align: center;
+}
+.stButton > button {
+    width: 100%;
+    border-radius: 14px;
+    font-family: 'Cairo', sans-serif !important;
+    font-weight: 900;
+    font-size: 16px;
+    padding: 13px;
+    border: none;
+}
+.stButton > button[kind="primary"] {
+    background: linear-gradient(90deg, #16a34a, #22c55e);
+    color: white;
+    box-shadow: 0 10px 24px rgba(34,197,94,.35);
+}
+div[data-testid="stFileUploader"] {
+    background: #f8fafc;
+    border: 2px dashed #86efac;
+    border-radius: 18px;
+    padding: 12px;
+}
+input, textarea, select {border-radius: 12px !important;}
+div[data-testid="stAlert"] {direction: rtl; border-radius: 16px;}
+
+@media (max-width: 640px) {
+    .hero {padding: 26px 16px 24px; border-radius: 20px;}
+    .hero h1 {font-size: 31px;}
+    .hero p {font-size: 15px;}
+    .pill {font-size: 13px; padding: 7px 12px;}
+}
+</style>
+
+<div class="hero">
+    <div class="badge">● خدام دابا</div>
+    <h1>🤖 Media Buyer <span>Agent</span></h1>
+    <p>الحملة + الفيديو + الكوبي + السكيلينغ + مشاكل الستور، كلشي مرتب في بلاصة وحدة</p>
+    <div class="pills">
+        <div class="pill">📊 تحليل <b>الحملة</b></div>
+        <div class="pill">🎬 تحليل <b>الفيديو</b></div>
+        <div class="pill">🩺 <b>COD</b> + سكيلينغ</div>
+        <div class="pill">🏪 مشاكل <b>الستور</b></div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
 tab0, tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs(["🟢 0. ابدا هنا", "📊 1. تحليل الحملة", "🎬 2. تحليل الفيديو", "✨ 3. مولد Hooks + واتساب", "🩺 4. محلل COD + سكيلينغ", "🌐 5. Landing Page", "🕵️ 6. Spy", "🏪 7. مشاكل الستور"])
 
